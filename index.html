@@ -490,15 +490,13 @@
 
     function renderProtocols() {
       const q = norm(searchProtInput.value);
-      const filtered = protocols.filter(p => {
-        const hay = norm(`${p.titulo} ${p.redFlags} ${p.conduta}`);
-        return !q || hay.includes(q);
-      });
+    const vistos = new Set();
+    const unicos = filtered.filter((p) => { const k = norm(p.titulo); if (vistos.has(k)) return false; vistos.add(k); return true; });
 
-      protCounter.textContent = `Exibindo ${Math.min(filtered.length, 80)} de ${filtered.length} (Total na base: ${protocols.length})`;
+      protCounter.textContent = `Exibindo ${Math.min(unicos.length, 80)} de ${filtered.length} (Total na base: ${protocols.length})`;
 
       protResults.innerHTML = filtered.length
-        ? filtered.slice(0, 80).map((p, idx) => `
+        ? unicos.slice(0, 80).map((p, idx) => `
             <div class="item-row">
               <strong>${escapeHtml(p.titulo)}</strong>
               <div class="muted" style="margin-top:3px;"><strong>Ref / Alerta:</strong> ${escapeHtml(p.redFlags || "-")}</div>
@@ -508,7 +506,7 @@
           `).join("")
         : `<div class="muted">Nenhum protocolo ou fórmula encontrado.</div>`;
 
-      window.__filteredProts = filtered.slice(0, 80);
+      window.__filteredProts = unicos.slice(0, 80);
     }
 
     window.inserirProt = function(idx) {
