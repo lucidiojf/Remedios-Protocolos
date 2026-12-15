@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocolos &amp; Medicamentos (Coleção + BCS)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .url-bar {
+      display: flex;
+      flex: 1;
+      min-width: 260px;
+      max-width: 640px;
+      gap: 8px;
+    }
+
+    .url-bar input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .med-item, .prot-box {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 0;
+    }
+
+    .med-item:last-child { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .status-bar {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #e6fffa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .med-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Protocolos &amp; Medicamentos</h1>
+    <div class="url-bar">
+      <input id="gasUrlInput" type="url" placeholder="Cole aqui a URL do App da Web do Google Apps Script (/exec)" />
+      <button id="saveUrlBtn" type="button">Salvar URL</button>
+      <button id="reloadBtn" type="button" class="secondary">Atualizar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Coluna principal: Medicamentos -->
+    <div>
+      <div id="statusBox" class="status-bar">Pronto. Cole a URL do Google Apps Script e clique em Salvar URL.</div>
+
+      <div class="card">
+        <h2>Buscar Medicamentos (Coleção + BCS)</h2>
+        <input id="searchMed" type="text" placeholder="Buscar por nome, princípio ativo, apresentação ou categoria..." />
+        <div class="row-2">
+          <select id="filterOrigem">
+            <option value="TODAS">Todas as origens</option>
+            <option value="Colecao">Coleção</option>
+            <option value="BCS">BCS</option>
+            <option value="Colecao + BCS">Colecao + BCS</option>
+          </select>
+          <select id="filterCat">
+            <option value="TODAS">Todas as categorias</option>
+          </select>
+        </div>
+        <div class="muted" id="medStats">0 medicamentos carregados.</div>
+        <div id="medList" class="med-scroll"></div>
+      </div>
+
+      <div class="card">
+        <h2>Adicionar / Atualizar Medicamento</h2>
+        <div class="row-2">
+          <input id="medNome" type="text" placeholder="Nome / Referência" />
+          <input id="medPrincipio" type="text" placeholder="Princípio ativo" />
+        </div>
+        <div class="row-2">
+          <input id="medApres" type="text" placeholder="Apresentação (ex.: 500 mg comp)" />
+          <input id="medCat" type="text" placeholder="Categoria (ex.: Clínica Geral, GO)" />
+        </div>
+        <input id="medPoso" type="text" placeholder="Posologia / Observação" />
+        <div class="row-2">
+          <select id="medOrigem">
+            <option value="Colecao">Colecao</option>
+            <option value="BCS">BCS</option>
+          </select>
+          <button id="saveMedBtn" type="button">Salvar medicamento</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Importar / Mesclar em Lote (JSON ou Linhas)</h2>
+        <div class="muted" style="margin-bottom:6px;">
+          Aceita JSON (array de objetos com <code>nome</code>, <code>principio</code>, <code>apres</code>, <code>poso</code>, <code>categoria</code>) ou linhas no formato: <code>Nome | Princípio | Apresentação | Posologia | Categoria</code>
+        </div>
+        <select id="bulkOrigem">
+          <option value="BCS">Marcar lote como: BCS</option>
+          <option value="Colecao">Marcar lote como: Colecao</option>
+        </select>
+        <textarea id="bulkInput" rows="4" placeholder='Ex.: [{"nome":"Dipirona","principio":"Dipirona sódica","apres":"500 mg comp","poso":"Até 6/6h se dor/febre","categoria":"Geral"}] ou linhas separadas por |'></textarea>
+        <button id="mergeBulkBtn" type="button">Mesclar lote sem duplicar</button>
+      </div>
+    </div>
+
+    <!-- Coluna lateral: Protocolos -->
+    <div>
+      <div class="card">
+        <h2>Protocolos</h2>
+        <select id="protSelect"></select>
+        <div id="protDetail" class="prot-box"></div>
+        <button id="editProtBtn" type="button" class="secondary">Carregar para editar</button>
+      </div>
+
+      <div class="card">
+        <h2>Novo / Editar Protocolo</h2>
+        <input id="protId" type="hidden" />
+        <input id="protTitle" type="text" placeholder="Título do protocolo" />
+        <textarea id="protRedFlags" rows="2" placeholder="Red flags / sinais de alerta / encaminhamento"></textarea>
+        <textarea id="protConduta" rows="4" placeholder="Conduta / orientação / medicamentos de referência"></textarea>
+        <input id="protMedsIds" type="text" placeholder="IDs de medicamentos vinculados (opcional, separados por vírgula)" />
+        <button id="saveProtBtn" type="button">Salvar protocolo</button>
+        <button id="clearProtBtn" type="button" class="secondary">Limpar formulário</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const KEY_URL = "gas_protocolos_meds_url_v1";
+    let meds = [];
+    let protocols = [];
+
+    const gasUrlInput = document.getElementById("gasUrlInput");
+    const statusBox = document.getElementById("statusBox");
+    const searchMed = document.getElementById("searchMed");
+    const filterOrigem = document.getElementById("filterOrigem");
+    const filterCat = document.getElementById("filterCat");
+    const medList = document.getElementById("medList");
+    const medStats = document.getElementById("medStats");
+    const protSelect = document.getElementById("protSelect");
+    const protDetail = document.getElementById("protDetail");
+
+    gasUrlInput.value = localStorage.getItem(KEY_URL) || "";
+
+    function setStatus(msg) {
+      statusBox.textContent = msg;
+    }
+
+    function getUrl() {
+      return (gasUrlInput.value || localStorage.getItem(KEY_URL) || "").trim();
+    }
+
+    function norm(str = "") {
+      return String(str)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const u = gasUrlInput.value.trim();
+      if (!u) return alert("Informe a URL do App da Web.");
+      localStorage.setItem(KEY_URL, u);
+      setStatus("URL salva. Carregando dados...");
+      loadAll();
+    });
+
+    document.getElementById("reloadBtn").addEventListener("click", loadAll);
+
+    async function loadAll() {
+      const url = getUrl();
+      if (!url) return setStatus("Informe a URL do Google Apps Script para carregar.");
+
+      setStatus("Carregando medicamentos e protocolos da planilha...");
+      try {
+        const res = await fetch(`${url}?action=all&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Falha ao carregar dados.");
+
+        meds = data.meds || [];
+        protocols = data.protocols || [];
+        populateCategories();
+        renderMeds();
+        renderProtocols();
+        setStatus(`Sincronizado: ${meds.length} medicamentos e ${protocols.length} protocolos.`);
+      } catch (err) {
+        setStatus(`Erro ao carregar: ${err.message}`);
+      }
+    }
+
+    async function postAction(payload) {
+      const url = getUrl();
+      if (!url) {
+        alert("Salve primeiro a URL do Google Apps Script.");
+        return null;
+      }
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Erro na operação.");
+      return data;
+    }
+
+    function populateCategories() {
+      const current = filterCat.value;
+      const cats = [...new Set(meds.map(m => (m.categoria || "Geral").trim()).filter(Boolean))].sort();
+      filterCat.innerHTML = `<option value="TODAS">Todas as categorias</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(current)) filterCat.value = current;
+    }
+
+    function escapeHtml(s = "") {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMeds() {
+      const q = norm(searchMed.value);
+      const orig = filterOrigem.value;
+      const cat = filterCat.value;
+
+      const filtered = meds.filter(m => {
+        const matchOrig = orig === "TODAS" || norm(m.origem) === norm(orig);
+        const matchCat = cat === "TODAS" || norm(m.categoria || "Geral") === norm(cat);
+        const hay = norm(`${m.nome} ${m.principio} ${m.apres} ${m.poso} ${m.categoria} ${m.origem}`);
+        return matchOrig && matchCat && (!q || hay.includes(q));
+      });
+
+      medStats.textContent = `Exibindo ${filtered.length} de ${meds.length} medicamentos.`;
+
+      medList.innerHTML = filtered.length
+        ? filtered.map(m => `
+            <div class="med-item">
+              <strong>${escapeHtml(m.nome)}</strong>
+              <span class="badge">${escapeHtml(m.origem || "Sem origem")}</span>
+              <span class="badge">${escapeHtml(m.categoria || "Geral")}</span>
+              <div class="muted">${escapeHtml(m.principio || "")} — ${escapeHtml(m.apres || "")} (ID: ${escapeHtml(m.id)})</div>
+              <div style="margin-top:4px;">${escapeHtml(m.poso || "")}</div>
+            </div>
+          `).join("")
+        : `<div class="muted" style="padding:10px 0;">Nenhum medicamento encontrado.</div>`;
+    }
+
+    function renderProtocols() {
+      if (!protocols.length) {
+        protSelect.innerHTML = `<option value="">Nenhum protocolo cadastrado</option>`;
+        protDetail.innerHTML = `<div class="muted">Crie o primeiro protocolo no formulário abaixo.</div>`;
+        return;
+      }
+
+      const prevId = protSelect.value;
+      protSelect.innerHTML = protocols
+        .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.titulo)}</option>`)
+        .join("");
+
+      if (prevId && protocols.some(p => String(p.id) === String(prevId))) {
+        protSelect.value = prevId;
+      }
+
+      const active = protocols.find(p => String(p.id) === String(protSelect.value)) || protocols[0];
+      protDetail.innerHTML = `
+        <h3 style="margin:4px 0 8px;">${escapeHtml(active.titulo)}</h3>
+        <div><strong>Red Flags:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.redFlags || "-")}</span></div>
+        <div style="margin-top:8px;"><strong>Conduta / Pontos-chave:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.conduta || "-")}</span></div>
+        <div class="muted" style="margin-top:8px;">IDs vinculados: ${escapeHtml(active.medicamentos_ids || "nenhum")}</div>
+      `;
+    }
+
+    document.getElementById("saveMedBtn").addEventListener("click", async () => {
+      const nome = document.getElementById("medNome").value.trim();
+      const principio = document.getElementById("medPrincipio").value.trim();
+      const apres = document.getElementById("medApres").value.trim();
+      const categoria = document.getElementById("medCat").value.trim() || "Geral";
+      const poso = document.getElementById("medPoso").value.trim();
+      const origem = document.getElementById("medOrigem").value;
+
+      if (!nome && !principio) return alert("Informe o nome ou princípio ativo.");
+
+      try {
+        setStatus("Salvando medicamento na planilha...");
+        const data = await postAction({
+          action: "upsert_med",
+          med: { nome, principio, apres, categoria, poso, origem }
+        });
+        if (!data) return;
+        meds = data.meds || meds;
+        populateCategories();
+        renderMeds();
+        ["medNome", "medPrincipio", "medApres", "medCat", "medPoso"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        setStatus("Medicamento salvo/mesclado com sucesso.");
+      } catch (err) {
+        setStatus(`Erro ao salvar medicamento: ${err.message}`);
+      }
+    });
+
+    function parseBulkInput(raw, defaultOrigem) {
+      const trimmed = raw.trim();
+      if (!trimmed) return [];
+
+      if (trimmed.startsWith("[")) {
+        const parsed = JSON.parse(trimmed);
+        return parsed.map(item => ({
+          nome: item.nome || item.medicamento || item.principio || "",
+          principio: item.principio || item.principio_ativo || item.nome || "",
+          apres: item.apres || item.apresentacao || "",
+          poso: item.poso || item.posologia || "",
+          categoria: item.categoria || "Geral",
+          origem: item.origem || defaultOrigem
+        }));
+      }
+
+      return trimmed.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        return {
+          nome: parts[0] || "",
+          principio: parts[1] || parts[0] || "",
+          apres: parts[2] || "",
+          poso: parts[3] || "",
+          categoria: parts[4] || "Geral",
+          origem: defaultOrigem
+        };
+      });
+    }
+
+    document.getElementById("mergeBulkBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("bulkInput").value;
+      const origem = document.getElementById("bulkOrigem").value;
+
+      try {
+        const items = parseBulkInput(raw, origem);
+        if (!items.length) return alert("Cole os itens em JSON ou linhas separadas por |");
+
+        setStatus(`Mesclando ${items.length} itens na planilha...`);
+        const data = await postAction({
+          action: "bulk_merge_meds",
+          origem,
+          meds: items
+        });
+        if (!data) return;
+        meds = data.meds || meds;
+        populateCategories();
+        renderMeds();
+        document.getElementById("bulkInput").value = "";
+        const st = data.stats || {};
+        setStatus(`Lote concluído: ${st.inseridos || 0} novos e ${st.mesclados || 0} mesclados.`);
+      } catch (err) {
+        setStatus(`Erro na mesclagem: ${err.message}`);
+      }
+    });
+
+    document.getElementById("editProtBtn").addEventListener("click", () => {
+      const active = protocols.find(p => String(p.id) === String(protSelect.value));
+      if (!active) return;
+      document.getElementById("protId").value = active.id || "";
+      document.getElementById("protTitle").value = active.titulo || "";
+      document.getElementById("protRedFlags").value = active.redFlags || "";
+      document.getElementById("protConduta").value = active.conduta || "";
+      document.getElementById("protMedsIds").value = active.medicamentos_ids || "";
+    });
+
+    document.getElementById("clearProtBtn").addEventListener("click", () => {
+      ["protId", "protTitle", "protRedFlags", "protConduta", "protMedsIds"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    });
+
+    document.getElementById("saveProtBtn").addEventListener("click", async () => {
+      const id = document.getElementById("protId").value.trim();
+      const titulo = document.getElementById("protTitle").value.trim();
+      const redFlags = document.getElementById("protRedFlags").value.trim();
+      const conduta = document.getElementById("protConduta").value.trim();
+      const medicamentos_ids = document.getElementById("protMedsIds").value.trim();
+
+      if (!titulo) return alert("Informe o título do protocolo.");
+
+      try {
+        setStatus("Salvando protocolo...");
+        const data = await postAction({
+          action: "upsert_protocol",
+          protocol: { id, titulo, redFlags, conduta, medicamentos_ids }
+        });
+        if (!data) return;
+        protocols = data.protocols || protocols;
+        renderProtocols();
+        document.getElementById("clearProtBtn").click();
+        setStatus("Protocolo salvo na planilha.");
+      } catch (err) {
+        setStatus(`Erro ao salvar protocolo: ${err.message}`);
+      }
+    });
+
+    searchMed.addEventListener("input", renderMeds);
+    filterOrigem.addEventListener("change", renderMeds);
+    filterCat.addEventListener("change", renderMeds);
+    protSelect.addEventListener("change", renderProtocols);
+
+    if (getUrl()) loadAll();
+  </script>
+</body>
+</html>
