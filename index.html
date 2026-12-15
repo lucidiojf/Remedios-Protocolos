@@ -113,6 +113,7 @@
     button:hover { background: var(--primary-dark); }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
+    button.accent { background: #0369a1; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .row-2 {
@@ -127,7 +128,7 @@
 
     .med-item, .prot-box {
       border-bottom: 1px solid #e2e8f0;
-      padding: 8px 0;
+      padding: 10px 0;
     }
 
     .med-item:last-child { border-bottom: none; }
@@ -149,17 +150,18 @@
     }
 
     .status-bar {
-      padding: 8px 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       background: #e6fffa;
       border: 1px solid #99f6e4;
       color: #115e59;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      font-weight: 500;
       margin-bottom: 12px;
     }
 
     .med-scroll {
-      max-height: 360px;
+      max-height: 440px;
       overflow-y: auto;
     }
   </style>
@@ -168,8 +170,7 @@
   <header>
     <h1>Protocolos &amp; Medicamentos</h1>
     <div class="url-bar">
-      <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec
-" />
+      <input id="gasUrlInput" type="url" placeholder="Cole aqui a URL do App da Web do Google Apps Script (/exec)" />
       <button id="saveUrlBtn" type="button">Salvar URL</button>
       <button id="reloadBtn" type="button" class="secondary">Atualizar</button>
     </div>
@@ -182,7 +183,7 @@
 
       <div class="card">
         <h2>Buscar Medicamentos (Coleção + BCS)</h2>
-        <input id="searchMed" type="text" placeholder="Buscar por nome, princípio ativo, apresentação ou categoria..." />
+        <input id="searchMed" type="text" placeholder="Buscar por nome, princípio ativo, indicação ou categoria..." />
         <div class="row-2">
           <select id="filterOrigem">
             <option value="TODAS">Todas as origens</option>
@@ -199,13 +200,32 @@
       </div>
 
       <div class="card">
-        <h2>Adicionar / Atualizar Medicamento</h2>
+        <h2>Importar Arquivo Backup (.json) ou Mesclar em Lote</h2>
+        <div class="muted" style="margin-bottom:8px;">
+          Clique em <strong>Importar Arquivo JSON</strong> para enviar o arquivo baixado do Bulário Pro (<code>backup_bulario_pro_unificado.json</code>) ou da lista BCS diretamente em lotes automáticos.
+        </div>
+        <div class="row-2">
+          <select id="bulkOrigem">
+            <option value="Colecao">Marcar origem como: Colecao (Minha Coleção)</option>
+            <option value="BCS">Marcar origem como: BCS</option>
+          </select>
+          <div>
+            <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+            <button id="btnPickFile" type="button" class="accent" style="width:100%;">📂 Importar Arquivo JSON (.json)</button>
+          </div>
+        </div>
+        <textarea id="bulkInput" rows="3" placeholder='Ou cole aqui texto no formato: Nome | Princípio | Indicação/Apresentação | Posologia | Categoria'></textarea>
+        <button id="mergeBulkBtn" type="button">Mesclar texto colado</button>
+      </div>
+
+      <div class="card">
+        <h2>Adicionar / Atualizar Medicamento Individual</h2>
         <div class="row-2">
           <input id="medNome" type="text" placeholder="Nome / Referência" />
           <input id="medPrincipio" type="text" placeholder="Princípio ativo" />
         </div>
         <div class="row-2">
-          <input id="medApres" type="text" placeholder="Apresentação (ex.: 500 mg comp)" />
+          <input id="medApres" type="text" placeholder="Apresentação / Indicação" />
           <input id="medCat" type="text" placeholder="Categoria (ex.: Clínica Geral, GO)" />
         </div>
         <input id="medPoso" type="text" placeholder="Posologia / Observação" />
@@ -217,25 +237,12 @@
           <button id="saveMedBtn" type="button">Salvar medicamento</button>
         </div>
       </div>
-
-      <div class="card">
-        <h2>Importar / Mesclar em Lote (JSON ou Linhas)</h2>
-        <div class="muted" style="margin-bottom:6px;">
-          Aceita JSON (array de objetos com <code>nome</code>, <code>principio</code>, <code>apres</code>, <code>poso</code>, <code>categoria</code>) ou linhas no formato: <code>Nome | Princípio | Apresentação | Posologia | Categoria</code>
-        </div>
-        <select id="bulkOrigem">
-          <option value="BCS">Marcar lote como: BCS</option>
-          <option value="Colecao">Marcar lote como: Colecao</option>
-        </select>
-        <textarea id="bulkInput" rows="4" placeholder='Ex.: [{"nome":"Dipirona","principio":"Dipirona sódica","apres":"500 mg comp","poso":"Até 6/6h se dor/febre","categoria":"Geral"}] ou linhas separadas por |'></textarea>
-        <button id="mergeBulkBtn" type="button">Mesclar lote sem duplicar</button>
-      </div>
     </div>
 
-    <!-- Coluna lateral: Protocolos -->
+    <!-- Coluna lateral: Protocolos e Fórmulas -->
     <div>
       <div class="card">
-        <h2>Protocolos</h2>
+        <h2>Protocolos &amp; Fórmulas</h2>
         <select id="protSelect"></select>
         <div id="protDetail" class="prot-box"></div>
         <button id="editProtBtn" type="button" class="secondary">Carregar para editar</button>
@@ -247,7 +254,7 @@
         <input id="protTitle" type="text" placeholder="Título do protocolo" />
         <textarea id="protRedFlags" rows="2" placeholder="Red flags / sinais de alerta / encaminhamento"></textarea>
         <textarea id="protConduta" rows="4" placeholder="Conduta / orientação / medicamentos de referência"></textarea>
-        <input id="protMedsIds" type="text" placeholder="IDs de medicamentos vinculados (opcional, separados por vírgula)" />
+        <input id="protMedsIds" type="text" placeholder="IDs de medicamentos vinculados (opcional)" />
         <button id="saveProtBtn" type="button">Salvar protocolo</button>
         <button id="clearProtBtn" type="button" class="secondary">Limpar formulário</button>
       </div>
@@ -365,23 +372,23 @@
 
       medStats.textContent = `Exibindo ${filtered.length} de ${meds.length} medicamentos.`;
 
-      medList.innerHTML = filtered.length
-        ? filtered.map(m => `
+      medList.innerHTML = filtered.slice(0, 150).length
+        ? filtered.slice(0, 150).map(m => `
             <div class="med-item">
               <strong>${escapeHtml(m.nome)}</strong>
               <span class="badge">${escapeHtml(m.origem || "Sem origem")}</span>
               <span class="badge">${escapeHtml(m.categoria || "Geral")}</span>
-              <div class="muted">${escapeHtml(m.principio || "")} — ${escapeHtml(m.apres || "")} (ID: ${escapeHtml(m.id)})</div>
-              <div style="margin-top:4px;">${escapeHtml(m.poso || "")}</div>
+              <div class="muted">${escapeHtml(m.principio || "")} — ${escapeHtml(m.apres || "")}</div>
+              <div style="margin-top:4px; font-size:0.88rem; white-space:pre-line;">${escapeHtml(m.poso || "")}</div>
             </div>
-          `).join("")
+          `).join("") + (filtered.length > 150 ? `<div class="muted" style="padding:8px 0;">Mostrando os primeiros 150 resultados. Digite na busca para refinar.</div>` : "")
         : `<div class="muted" style="padding:10px 0;">Nenhum medicamento encontrado.</div>`;
     }
 
     function renderProtocols() {
       if (!protocols.length) {
         protSelect.innerHTML = `<option value="">Nenhum protocolo cadastrado</option>`;
-        protDetail.innerHTML = `<div class="muted">Crie o primeiro protocolo no formulário abaixo.</div>`;
+        protDetail.innerHTML = `<div class="muted">Crie o primeiro protocolo no formulário abaixo ou importe o backup.</div>`;
         return;
       }
 
@@ -397,11 +404,128 @@
       const active = protocols.find(p => String(p.id) === String(protSelect.value)) || protocols[0];
       protDetail.innerHTML = `
         <h3 style="margin:4px 0 8px;">${escapeHtml(active.titulo)}</h3>
-        <div><strong>Red Flags:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.redFlags || "-")}</span></div>
-        <div style="margin-top:8px;"><strong>Conduta / Pontos-chave:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.conduta || "-")}</span></div>
-        <div class="muted" style="margin-top:8px;">IDs vinculados: ${escapeHtml(active.medicamentos_ids || "nenhum")}</div>
+        <div><strong>Red Flags / Referência:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.redFlags || "-")}</span></div>
+        <div style="margin-top:8px;"><strong>Conduta / Posologia:</strong><br/><span style="white-space:pre-line;">${escapeHtml(active.conduta || "-")}</span></div>
       `;
     }
+
+    function mapBularioItem(item, defaultOrigem) {
+      // Se vier no formato do BULARIO PRO (n, r, i, da, dc, co, it, ef)
+      if (item.n) {
+        const ref = item.r ? ` (${item.r})` : "";
+        const detalhes = [
+          item.da ? `Adulto: ${item.da}` : "",
+          item.dc ? `Criança: ${item.dc}` : "",
+          item.co ? `CI: ${item.co}` : "",
+          item.it ? `Interações: ${item.it}` : "",
+          item.ef ? `EA: ${item.ef}` : ""
+        ].filter(Boolean).join("\n");
+
+        return {
+          nome: `${item.n}${ref}`,
+          principio: item.n,
+          apres: item.i || "",
+          poso: detalhes,
+          categoria: item.categoria || "Bulário Pro",
+          origem: item.origem || defaultOrigem
+        };
+      }
+
+      // Formato padrão ou BCS
+      return {
+        nome: item.nome || item.medicamento || item.principio || "",
+        principio: item.principio || item.principio_ativo || item.nome || "",
+        apres: item.apres || item.apresentacao || item.indicacao || "",
+        poso: item.poso || item.posologia || "",
+        categoria: item.categoria || "Geral",
+        origem: item.origem || defaultOrigem
+      };
+    }
+
+    async function enviarEmLotes(listaMeds, origem, listaFormulas = []) {
+      const BATCH_SIZE = 150;
+      let totalInseridos = 0;
+      let totalMesclados = 0;
+
+      for (let i = 0; i < listaMeds.length; i += BATCH_SIZE) {
+        const chunk = listaMeds.slice(i, i + BATCH_SIZE);
+        setStatus(`Enviando lote ${Math.floor(i / BATCH_SIZE) + 1} de ${Math.ceil(listaMeds.length / BATCH_SIZE)} (${i + chunk.length}/${listaMeds.length} medicamentos)...`);
+        const data = await postAction({
+          action: "bulk_merge_meds",
+          origem,
+          meds: chunk
+        });
+        if (!data) return;
+        meds = data.meds || meds;
+        totalInseridos += (data.stats?.inseridos || 0);
+        totalMesclados += (data.stats?.mesclados || 0);
+      }
+
+      if (listaFormulas.length > 0) {
+        for (let j = 0; j < listaFormulas.length; j++) {
+          const f = listaFormulas[j];
+          if (j % 10 === 0) {
+            setStatus(`Importando fórmulas/protocolos: ${j + 1} de ${listaFormulas.length}...`);
+          }
+          const dataP = await postAction({
+            action: "upsert_protocol",
+            protocol: {
+              titulo: `[${f.esp || "Fórmula"}] ${f.nome}`,
+              redFlags: `Referência: ${f.ref || "-"}`,
+              conduta: f.desc || "",
+              medicamentos_ids: ""
+            }
+          });
+          if (dataP && dataP.protocols) protocols = dataP.protocols;
+        }
+      }
+
+      populateCategories();
+      renderMeds();
+      renderProtocols();
+      setStatus(`Concluído! ${totalInseridos} novos, ${totalMesclados} mesclados e ${listaFormulas.length} fórmulas/protocolos importados.`);
+    }
+
+    document.getElementById("btnPickFile").addEventListener("click", () => {
+      if (!getUrl()) return alert("Salve primeiro a URL do Google Apps Script no topo.");
+      document.getElementById("jsonFileInput").click();
+    });
+
+    document.getElementById("jsonFileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const origem = document.getElementById("bulkOrigem").value;
+      const reader = new FileReader();
+
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          let rawMeds = [];
+          let rawFormulas = [];
+
+          if (Array.isArray(parsed)) {
+            rawMeds = parsed;
+          } else if (parsed.medicamentos) {
+            rawMeds = parsed.medicamentos;
+            if (Array.isArray(parsed.formulas)) {
+              const importarFormulas = confirm(`Encontrei ${rawMeds.length} medicamentos e ${parsed.formulas.length} fórmulas magistrais no arquivo.\n\nClique em OK para importar AMBOS (medicamentos + fórmulas) ou Cancelar para importar só os medicamentos.`);
+              if (importarFormulas) rawFormulas = parsed.formulas;
+            }
+          } else {
+            throw new Error("Formato de JSON não reconhecido.");
+          }
+
+          const mapped = rawMeds.map(m => mapBularioItem(m, origem)).filter(m => m.nome);
+          await enviarEmLotes(mapped, origem, rawFormulas);
+        } catch (err) {
+          alert("Erro ao ler o arquivo JSON: " + err.message);
+          setStatus("Falha na importação do arquivo.");
+        } finally {
+          ev.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
 
     document.getElementById("saveMedBtn").addEventListener("click", async () => {
       const nome = document.getElementById("medNome").value.trim();
@@ -432,56 +556,32 @@
       }
     });
 
-    function parseBulkInput(raw, defaultOrigem) {
-      const trimmed = raw.trim();
-      if (!trimmed) return [];
-
-      if (trimmed.startsWith("[")) {
-        const parsed = JSON.parse(trimmed);
-        return parsed.map(item => ({
-          nome: item.nome || item.medicamento || item.principio || "",
-          principio: item.principio || item.principio_ativo || item.nome || "",
-          apres: item.apres || item.apresentacao || "",
-          poso: item.poso || item.posologia || "",
-          categoria: item.categoria || "Geral",
-          origem: item.origem || defaultOrigem
-        }));
-      }
-
-      return trimmed.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
-        const parts = line.split("|").map(s => s.trim());
-        return {
-          nome: parts[0] || "",
-          principio: parts[1] || parts[0] || "",
-          apres: parts[2] || "",
-          poso: parts[3] || "",
-          categoria: parts[4] || "Geral",
-          origem: defaultOrigem
-        };
-      });
-    }
-
     document.getElementById("mergeBulkBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("bulkInput").value;
+      const raw = document.getElementById("bulkInput").value.trim();
       const origem = document.getElementById("bulkOrigem").value;
+      if (!raw) return alert("Cole o texto ou JSON antes de mesclar.");
 
       try {
-        const items = parseBulkInput(raw, origem);
-        if (!items.length) return alert("Cole os itens em JSON ou linhas separadas por |");
-
-        setStatus(`Mesclando ${items.length} itens na planilha...`);
-        const data = await postAction({
-          action: "bulk_merge_meds",
-          origem,
-          meds: items
-        });
-        if (!data) return;
-        meds = data.meds || meds;
-        populateCategories();
-        renderMeds();
+        let items = [];
+        if (raw.startsWith("[") || raw.startsWith("{")) {
+          const parsed = JSON.parse(raw);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.medicamentos || []);
+          items = arr.map(m => mapBularioItem(m, origem));
+        } else {
+          items = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+            const parts = line.split("|").map(s => s.trim());
+            return {
+              nome: parts[0] || "",
+              principio: parts[1] || parts[0] || "",
+              apres: parts[2] || "",
+              poso: parts[3] || "",
+              categoria: parts[4] || "Geral",
+              origem
+            };
+          });
+        }
+        await enviarEmLotes(items, origem, []);
         document.getElementById("bulkInput").value = "";
-        const st = data.stats || {};
-        setStatus(`Lote concluído: ${st.inseridos || 0} novos e ${st.mesclados || 0} mesclados.`);
       } catch (err) {
         setStatus(`Erro na mesclagem: ${err.message}`);
       }
