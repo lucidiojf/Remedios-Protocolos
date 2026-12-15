@@ -515,7 +515,7 @@
             throw new Error("Formato de JSON não reconhecido.");
           }
 
-          const mapped = rawMeds.map(m => mapBularioItem(m, origem)).filter(m => m.nome);
+          const mapped = rawMeds.map(m => mapBularioItem(m, origem)).filter(m => m.nome).slice(1230);
           await enviarEmLotes(mapped, origem, rawFormulas);
         } catch (err) {
           alert("Erro ao ler o arquivo JSON: " + err.message);
