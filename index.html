@@ -6,169 +6,221 @@
   <title>Telemedicina — IA Clínica + Medicamentos &amp; Protocolos</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --accent: #0369a1;
-      --border: #cbd5e1;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
       --text: #0f172a;
-      --muted: #64748b;
-      --alert-bg: #fef2f2;
-      --alert-border: #fecaca;
-      --alert-text: #991b1b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.45;
     }
 
-    header {
+    header.topbar {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
       padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
-    header h1 {
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
       margin: 0;
-      font-size: 1.05rem;
+    }
+
+    .stats-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
-    .top-config {
-      display: flex;
-      flex-wrap: wrap;
+    .config-bar {
+      max-width: 1320px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) auto;
       gap: 8px;
       align-items: center;
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 280px;
     }
 
-    .top-config input {
-      padding: 7px 10px;
-      border-radius: 6px;
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    button {
       border: none;
-      font-size: 0.88rem;
-      min-width: 210px;
-      flex: 1;
-      max-width: 340px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #ffffff;
+      transition: background 0.15s ease;
     }
 
-    .main-grid {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 14px;
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .status-banner {
+      max-width: 1320px;
+      margin: 10px auto 0;
+      padding: 0 16px;
+    }
+
+    .status-box {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-box.error {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    main.grid {
+      max-width: 1320px;
+      margin: 12px auto 28px;
+      padding: 0 16px;
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.2fr 1fr;
       gap: 14px;
+      align-items: start;
     }
 
     @media (max-width: 960px) {
-      .main-grid { grid-template-columns: 1fr; }
+      main.grid {
+        grid-template-columns: 1fr;
+      }
+      .config-bar {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .card h2 {
       margin: 0 0 10px;
       font-size: 1rem;
-      color: var(--primary-dark);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 6px;
+      color: var(--primary);
     }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 8px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: #fff;
-    }
-
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      margin-right: 6px;
-      margin-bottom: 6px;
-    }
-
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #475569; }
-    button.secondary:hover { background: #334155; }
-    button.accent { background: var(--accent); }
-    button.small { padding: 5px 9px; font-size: 0.78rem; margin: 4px 4px 0 0; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .status-bar {
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #e6fffa;
-      border: 1px solid #99f6e4;
-      color: #115e59;
-      font-size: 0.86rem;
-      font-weight: 500;
-      margin-bottom: 12px;
-    }
-
-    .chat-box {
-      min-height: 260px;
-      max-height: 410px;
+    .chat-log {
+      min-height: 240px;
+      max-height: 460px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      margin-bottom: 12px;
       padding: 10px;
-      background: #f8fafc;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      margin-bottom: 10px;
     }
 
     .msg {
       padding: 10px 12px;
       border-radius: 8px;
-      line-height: 1.45;
       white-space: pre-wrap;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
     }
 
     .msg.user {
-      background: #ccfbf1;
-      align-self: flex-end;
-      max-width: 90%;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
     }
 
     .msg.ai {
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
-      align-self: flex-start;
-      max-width: 96%;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .controls-row > select {
+      flex: 1 1 200px;
     }
 
     .tabs {
@@ -179,406 +231,504 @@
 
     .tab-btn {
       flex: 1;
-      background: #e2e8f0;
-      color: #1e293b;
-      margin: 0;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .tab-btn.active {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
-    .scroll-list {
-      max-height: 360px;
-      overflow-y: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px;
-      background: #fcfcfd;
-    }
-
-    .item-row {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 8px 4px;
-    }
-
-    .item-row:last-child { border-bottom: none; }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #1e293b;
-      margin-left: 6px;
-      font-weight: 600;
-    }
-
-    .muted {
+    .list-meta {
+      font-size: 0.8rem;
       color: var(--muted);
-      font-size: 0.82rem;
+      margin: 8px 0;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .items-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    @media (max-width: 600px) {
-      .row-2 { grid-template-columns: 1fr; }
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface);
     }
 
-    .alert {
-      background: var(--alert-bg);
-      border: 1px solid var(--alert-border);
-      color: var(--alert-text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-body {
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-top: 6px;
+      white-space: pre-wrap;
+      max-height: 130px;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 7px 9px;
+      border-radius: 6px;
+    }
+
+    .insert-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Telemedicina — IA Clínica + Base da Planilha</h1>
-    <div class="top-config">
-      <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" />
-      <input id="geminiKeyInput" type="password" placeholder="Gemini API Key" />
-      <button id="saveConfigBtn" type="button">Salvar &amp; Carregar</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">Telemedicina — IA Clínica + Base da Planilha</h1>
+      <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas</span>
     </div>
   </header>
 
-  <main class="main-grid">
-    <!-- Painel Esquerdo: IA Clínica -->
-    <div>
-      <div id="statusBox" class="status-bar">Informe a URL do Google Apps Script e sua Gemini API Key no topo.</div>
+  <section class="config-bar" aria-label="Configurações de conexão">
+    <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" autocomplete="off" />
+    <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza...)" autocomplete="off" />
+    <button id="saveLoadBtn" type="button">Salvar &amp; Carregar</button>
+  </section>
 
-      <div class="card">
-        <h2>Assistente de IA Clínica</h2>
+  <div class="status-banner">
+    <div id="statusBox" class="status-box">Pronto. Informe a URL /exec e a chave Gemini, depois clique em Salvar &amp; Carregar.</div>
+  </div>
 
-        <select id="aiModeSelect">
+  <main class="grid">
+    <section class="card" aria-label="Assistente de IA Clínica">
+      <h2>Assistente de IA Clínica (gemini-3.5-flash-lite)</h2>
+      <div id="chatLog" class="chat-log">
+        <div class="msg ai">Pronto. Descreva o caso clínico ou use os botões <strong>+ Inserir na IA</strong> para puxar um medicamento ou protocolo/fórmula direto para a análise.</div>
+      </div>
+
+      <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / sintomas..."></textarea>
+
+      <div class="controls-row">
+        <select id="modeSelect">
           <option value="soap">Estruturar caso em SOAP + Red Flags</option>
-          <option value="ddx">Hipóteses diagnósticas, perguntas e exames</option>
-          <option value="conduta">Revisar conduta / fármacos com base na lista</option>
-          <option value="orientacoes">Orientações ao paciente (linguagem simples)</option>
+          <option value="hipoteses">Hipóteses diagnósticas e exames</option>
+          <option value="conduta">Conduta e prescrição orientativa</option>
+          <option value="orientacoes">Orientações ao paciente e retorno</option>
         </select>
+        <button id="askAiBtn" type="button">Consultar IA</button>
+        <button id="clearChatBtn" type="button" class="secondary">Limpar</button>
+      </div>
+    </section>
 
-        <div id="chatBox" class="chat-box">
-          <div class="msg ai">Pronto. Descreva o caso clínico ou use os botões ao lado para puxar um medicamento ou protocolo/fórmula da sua planilha direto para a análise.</div>
-        </div>
-
-        <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente feminino, 28a, disúria e polaciúria há 2 dias, sem febre, sem dor lombar..."></textarea>
-
-        <div>
-          <button id="sendAiBtn" type="button">Consultar IA</button>
-          <button id="copyLastAiBtn" type="button" class="secondary">Copiar resposta</button>
-          <button id="clearChatBtn" type="button" class="secondary">Limpar chat</button>
-        </div>
+    <section class="card" aria-label="Base de Medicamentos e Protocolos">
+      <div class="tabs">
+        <button id="tabProtocolsBtn" type="button" class="tab-btn active">Protocolos &amp; Fórmulas</button>
+        <button id="tabMedsBtn" type="button" class="tab-btn">Medicamentos</button>
       </div>
 
-      <div class="alert">
-        <strong>Atenção:</strong> apoio clínico para revisão médica. Confirme doses, posologias, interações, alergias e sinais de alarme antes de qualquer conduta.
-      </div>
-    </div>
-
-    <!-- Painel Direito: Medicamentos e Protocolos/Fórmulas da Planilha -->
-    <div>
-      <div class="card">
-        <h2>Conteúdo da Planilha ao Lado</h2>
-
-        <div class="tabs">
-          <button id="tabMedsBtn" type="button" class="tab-btn active">Medicamentos</button>
-          <button id="tabProtsBtn" type="button" class="tab-btn">Protocolos &amp; Fórmulas</button>
-        </div>
-
-        <!-- Aba Medicamentos -->
-        <div id="viewMeds">
-          <input id="searchMedInput" type="text" placeholder="Buscar medicamento por nome, princípio, indicação ou posologia..." />
-          <div class="row-2">
-            <select id="origemFilter">
-              <option value="TODAS">Todas as origens</option>
-              <option value="Colecao">Colecao</option>
-              <option value="BCS">BCS</option>
-              <option value="Colecao + BCS">Colecao + BCS</option>
-            </select>
-            <select id="catFilter">
-              <option value="TODAS">Todas as categorias</option>
-            </select>
-          </div>
-          <div class="muted" id="medCounter" style="margin-bottom:6px;">0 medicamentos</div>
-          <div id="medResults" class="scroll-list"></div>
-        </div>
-
-        <!-- Aba Protocolos e Fórmulas -->
-        <div id="viewProts" style="display:none;">
-          <input id="searchProtInput" type="text" placeholder="Buscar protocolo ou fórmula magistral..." />
-          <div class="muted" id="protCounter" style="margin-bottom:6px;">0 protocolos/fórmulas</div>
-          <div id="protResults" class="scroll-list"></div>
-        </div>
-      </div>
-    </div>
+      <input id="searchInput" type="search" placeholder="Buscar por título, sintoma, princípio ou categoria..." />
+      <div id="listMeta" class="list-meta">Exibindo 0 itens</div>
+      <div id="itemsList" class="items-list"></div>
+    </section>
   </main>
 
   <script>
-    const KEY_GAS_URL = "gas_protocolos_meds_url_v1";
-    const KEY_GEMINI_KEY = "gemini_api_key";
+    const MODEL_NAME = "gemini-3.5-flash-lite";
+    const LS_GAS_URL = "telemed_gas_exec_url_v1";
+    const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
 
-    let meds = [];
-    let protocols = [];
-    let lastAiText = "";
+    let medsData = [];
+    let protocolsData = [];
+    let activeTab = "protocols";
 
     const gasUrlInput = document.getElementById("gasUrlInput");
     const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const saveLoadBtn = document.getElementById("saveLoadBtn");
     const statusBox = document.getElementById("statusBox");
-    const chatBox = document.getElementById("chatBox");
+    const statsPill = document.getElementById("statsPill");
+
+    const chatLog = document.getElementById("chatLog");
     const promptInput = document.getElementById("promptInput");
-    const aiModeSelect = document.getElementById("aiModeSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const askAiBtn = document.getElementById("askAiBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
 
+    const tabProtocolsBtn = document.getElementById("tabProtocolsBtn");
     const tabMedsBtn = document.getElementById("tabMedsBtn");
-    const tabProtsBtn = document.getElementById("tabProtsBtn");
-    const viewMeds = document.getElementById("viewMeds");
-    const viewProts = document.getElementById("viewProts");
+    const searchInput = document.getElementById("searchInput");
+    const listMeta = document.getElementById("listMeta");
+    const itemsList = document.getElementById("itemsList");
 
-    const searchMedInput = document.getElementById("searchMedInput");
-    const origemFilter = document.getElementById("origemFilter");
-    const catFilter = document.getElementById("catFilter");
-    const medCounter = document.getElementById("medCounter");
-    const medResults = document.getElementById("medResults");
-
-    const searchProtInput = document.getElementById("searchProtInput");
-    const protCounter = document.getElementById("protCounter");
-    const protResults = document.getElementById("protResults");
-
-    gasUrlInput.value = localStorage.getItem(KEY_GAS_URL) || "";
-    geminiKeyInput.value = localStorage.getItem(KEY_GEMINI_KEY) || "";
-
-    const SYSTEM_PROMPTS = {
-      soap: "Você é um assistente clínico para médico generalista em telemedicina. Organize o caso em SOAP (Subjetivo, Objetivo/relato observado, Avaliação/hipóteses e Plano/condutas a considerar), destaque Red Flags e sugira pontos de revisão.",
-      ddx: "Você é um assistente clínico para médico generalista. Liste hipóteses diagnósticas prováveis e graves a descartar, perguntas-chave de anamnese e exames complementares relevantes.",
-      conduta: "Você é um assistente clínico para médico generalista. Analise o caso considerando os medicamentos, fórmulas ou protocolos informados, apontando cuidados, contraindicações, interações e sinais de alerta para validação do médico.",
-      orientacoes: "Você é um assistente clínico para médico generalista. Escreva orientações claras e acessíveis para o paciente, incluindo sinais de alerta para procurar atendimento presencial."
-    };
-
-    function setStatus(msg) {
-      statusBox.textContent = msg;
-    }
-
-    function norm(str = "") {
-      return String(str)
+    function norm(str) {
+      return String(str || "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
+        .replace(/\s+/g, " ")
         .trim();
     }
 
-    function escapeHtml(s = "") {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function setStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.classList.toggle("error", Boolean(isError));
     }
 
-    function addBubble(text, role) {
+    function updateStats() {
+      const uniqueMedsCount = getUniqueMeds(medsData).length;
+      const uniqueProtsCount = getUniqueProtocols(protocolsData).length;
+      statsPill.textContent = `${uniqueMedsCount} medicamentos • ${uniqueProtsCount} protocolos/fórmulas`;
+    }
+
+    function getUniqueProtocols(list) {
+      const seen = new Set();
+      const unicos = [];
+      for (const p of (list || [])) {
+        if (!p || !p.titulo) continue;
+        const key = norm(p.titulo);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        unicos.push(p);
+      }
+      return unicos;
+    }
+
+    function getUniqueMeds(list) {
+      const seen = new Set();
+      const unicos = [];
+      for (const m of (list || [])) {
+        if (!m || !m.nome) continue;
+        const key = norm(`${m.nome}|${m.principio || ""}|${m.apres || ""}`);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        unicos.push(m);
+      }
+      return unicos;
+    }
+
+    function appendChat(role, text) {
       const div = document.createElement("div");
       div.className = `msg ${role}`;
       div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
 
-    function appendToPrompt(snippet) {
+    function insertIntoPrompt(text) {
       const current = promptInput.value.trim();
-      promptInput.value = current ? `${current}\n\n${snippet}` : snippet;
+      promptInput.value = current ? `${current}\n\n${text}` : text;
       promptInput.focus();
-      setStatus("Item adicionado ao campo da consulta/IA.");
     }
 
-    tabMedsBtn.addEventListener("click", () => {
-      tabMedsBtn.classList.add("active");
-      tabProtsBtn.classList.remove("active");
-      viewMeds.style.display = "block";
-      viewProts.style.display = "none";
-    });
+    function renderProtocols() {
+      const q = norm(searchInput.value);
+      const baseUnicos = getUniqueProtocols(protocolsData);
+      const filtrados = q
+        ? baseUnicos.filter((p) =>
+            norm(`${p.titulo || ""} ${p.redFlags || ""} ${p.conduta || ""}`).includes(q)
+          )
+        : baseUnicos;
 
-    tabProtsBtn.addEventListener("click", () => {
-      tabProtsBtn.classList.add("active");
-      tabMedsBtn.classList.remove("active");
-      viewMeds.style.display = "none";
-      viewProts.style.display = "block";
-    });
+      const unicos = getUniqueProtocols(filtrados);
+      const shown = unicos.slice(0, 80);
 
-    document.getElementById("saveConfigBtn").addEventListener("click", () => {
-      const u = gasUrlInput.value.trim();
-      const k = geminiKeyInput.value.trim();
-      if (u) localStorage.setItem(KEY_GAS_URL, u);
-      if (k) localStorage.setItem(KEY_GEMINI_KEY, k);
-      if (u) {
-        loadDatabase();
-      } else {
-        setStatus(k ? "Chave Gemini salva. Informe a URL do Google Apps Script para carregar a planilha." : "Preencha a URL do Apps Script e/ou chave Gemini.");
+      listMeta.textContent = `Exibindo ${shown.length} de ${unicos.length} protocolos/fórmulas (sem duplicatas)`;
+      itemsList.innerHTML = "";
+
+      if (!shown.length) {
+        itemsList.innerHTML = `<div class="item-sub">Nenhum protocolo encontrado.</div>`;
+        return;
       }
-    });
 
-    async function loadDatabase() {
-      const url = (gasUrlInput.value || localStorage.getItem(KEY_GAS_URL) || "").trim();
-      if (!url) return setStatus("Informe a URL do Google Apps Script.");
+      shown.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
 
-      setStatus("Carregando medicamentos e protocolos da planilha...");
-      try {
-        const res = await fetch(`${url}?action=all&t=${Date.now()}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Erro ao ler planilha.");
+        const header = document.createElement("div");
+        header.className = "item-header";
 
-        meds = data.meds || [];
-        protocols = data.protocols || [];
-        populateCategories();
-        renderMeds();
-        renderProtocols();
-        setStatus(`Conectado: ${meds.length} medicamentos e ${protocols.length} protocolos/fórmulas carregados.`);
-      } catch (err) {
-        setStatus(`Erro ao carregar planilha: ${err.message}`);
-      }
-    }
+        const titleWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "item-title";
+        titleEl.textContent = p.titulo || "Sem título";
+        titleWrap.appendChild(titleEl);
 
-    function populateCategories() {
-      const prev = catFilter.value;
-      const cats = [...new Set(meds.map(m => (m.categoria || "Geral").trim()).filter(Boolean))].sort();
-      catFilter.innerHTML = `<option value="TODAS">Todas as categorias</option>` +
-        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      if (cats.includes(prev)) catFilter.value = prev;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "insert-btn";
+        btn.textContent = "+ Inserir na IA";
+
+        const resumo = [
+          `PROTOCOLO: ${p.titulo || ""}`,
+          p.redFlags ? `RED FLAGS / ALERTA:\n${p.redFlags}` : "",
+          p.conduta ? `CONDUTA:\n${p.conduta}` : ""
+        ].filter(Boolean).join("\n\n");
+
+        btn.addEventListener("click", () => insertIntoPrompt(resumo));
+
+        header.appendChild(titleWrap);
+        header.appendChild(btn);
+        card.appendChild(header);
+
+        const previewText = [p.redFlags, p.conduta].filter(Boolean).join("\n\n");
+        if (previewText) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = previewText;
+          card.appendChild(body);
+        }
+
+        itemsList.appendChild(card);
+      });
     }
 
     function renderMeds() {
-      const q = norm(searchMedInput.value);
-      const orig = origemFilter.value;
-      const cat = catFilter.value;
+      const q = norm(searchInput.value);
+      const baseUnicos = getUniqueMeds(medsData);
+      const filtrados = q
+        ? baseUnicos.filter((m) =>
+            norm(`${m.nome || ""} ${m.principio || ""} ${m.apres || ""} ${m.poso || ""} ${m.categoria || ""}`).includes(q)
+          )
+        : baseUnicos;
 
-      const filtered = meds.filter(m => {
-        const matchOrig = orig === "TODAS" || norm(m.origem) === norm(orig);
-        const matchCat = cat === "TODAS" || norm(m.categoria || "Geral") === norm(cat);
-        const hay = norm(`${m.nome} ${m.principio} ${m.apres} ${m.poso} ${m.categoria} ${m.origem}`);
-        return matchOrig && matchCat && (!q || hay.includes(q));
+      const unicos = getUniqueMeds(filtrados);
+      const shown = unicos.slice(0, 80);
+
+      listMeta.textContent = `Exibindo ${shown.length} de ${unicos.length} medicamentos (sem duplicatas)`;
+      itemsList.innerHTML = "";
+
+      if (!shown.length) {
+        itemsList.innerHTML = `<div class="item-sub">Nenhum medicamento encontrado.</div>`;
+        return;
+      }
+
+      shown.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const titleWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "item-title";
+        titleEl.textContent = m.nome || "Sem nome";
+
+        const subEl = document.createElement("div");
+        subEl.className = "item-sub";
+        subEl.textContent = [m.principio, m.categoria].filter(Boolean).join(" • ");
+
+        titleWrap.appendChild(titleEl);
+        if (subEl.textContent) titleWrap.appendChild(subEl);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "insert-btn";
+        btn.textContent = "+ Inserir na IA";
+
+        const resumo = [
+          `MEDICAMENTO: ${m.nome || ""}`,
+          m.principio ? `Princípio: ${m.principio}` : "",
+          m.apres ? `Indicação / Apresentação: ${m.apres}` : "",
+          m.poso ? `Posologia / Orientações:\n${m.poso}` : ""
+        ].filter(Boolean).join("\n");
+
+        btn.addEventListener("click", () => insertIntoPrompt(resumo));
+
+        header.appendChild(titleWrap);
+        header.appendChild(btn);
+        card.appendChild(header);
+
+        const detalhe = [m.apres, m.poso].filter(Boolean).join("\n\n");
+        if (detalhe) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = detalhe;
+          card.appendChild(body);
+        }
+
+        itemsList.appendChild(card);
       });
-
-      medCounter.textContent = `Exibindo ${Math.min(filtered.length, 80)} de ${filtered.length} encontrados (Total na base: ${meds.length})`;
-
-      medResults.innerHTML = filtered.length
-        ? filtered.slice(0, 80).map((m, idx) => `
-            <div class="item-row">
-              <strong>${escapeHtml(m.nome)}</strong>
-              <span class="badge">${escapeHtml(m.origem || "Base")}</span>
-              <span class="badge">${escapeHtml(m.categoria || "Geral")}</span>
-              <div class="muted">${escapeHtml(m.principio || "")} — ${escapeHtml(m.apres || "")}</div>
-              <div style="margin-top:4px; font-size:0.84rem; white-space:pre-line;">${escapeHtml(m.poso || "")}</div>
-              <button type="button" class="small accent" onclick="inserirMed(${idx})">+ Inserir na IA</button>
-            </div>
-          `).join("")
-        : `<div class="muted">Nenhum medicamento encontrado.</div>`;
-
-      window.__filteredMeds = filtered.slice(0, 80);
     }
 
-    window.inserirMed = function(idx) {
-      const m = (window.__filteredMeds || [])[idx];
-      if (!m) return;
-      appendToPrompt(`[Medicamento: ${m.nome} | Indicação/Apres: ${m.apres || "-"} | Posologia/Detalhes: ${m.poso || "-"}]`);
-    };
-
-    function renderProtocols() {
-      const q = norm(searchProtInput.value);
-    const vistos = new Set();
-    const unicos = filtered.filter((p) => { const k = norm(p.titulo); if (vistos.has(k)) return false; vistos.add(k); return true; });
-
-      protCounter.textContent = `Exibindo ${Math.min(unicos.length, 80)} de ${filtered.length} (Total na base: ${protocols.length})`;
-
-      protResults.innerHTML = filtered.length
-        ? unicos.slice(0, 80).map((p, idx) => `
-            <div class="item-row">
-              <strong>${escapeHtml(p.titulo)}</strong>
-              <div class="muted" style="margin-top:3px;"><strong>Ref / Alerta:</strong> ${escapeHtml(p.redFlags || "-")}</div>
-              <div style="margin-top:4px; font-size:0.84rem; white-space:pre-line;">${escapeHtml(p.conduta || "")}</div>
-              <button type="button" class="small accent" onclick="inserirProt(${idx})">+ Inserir na IA</button>
-            </div>
-          `).join("")
-        : `<div class="muted">Nenhum protocolo ou fórmula encontrado.</div>`;
-
-      window.__filteredProts = unicos.slice(0, 80);
+    function renderCurrentTab() {
+      if (activeTab === "protocols") {
+        renderProtocols();
+      } else {
+        renderMeds();
+      }
     }
 
-    window.inserirProt = function(idx) {
-      const p = (window.__filteredProts || [])[idx];
-      if (!p) return;
-      appendToPrompt(`[Protocolo/Fórmula: ${p.titulo} | Ref/Alerta: ${p.redFlags || "-"} | Conduta: ${p.conduta || "-"}]`);
-    };
+    async function loadDatabase() {
+      const rawUrl = gasUrlInput.value.trim();
+      if (!rawUrl) {
+        setStatus("Informe a URL /exec do Google Apps Script antes de carregar.", true);
+        return;
+      }
 
-    document.getElementById("sendAiBtn").addEventListener("click", async () => {
-      const key = (geminiKeyInput.value || localStorage.getItem(KEY_GEMINI_KEY) || "").trim();
-      const text = promptInput.value.trim();
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      const fetchUrl = `${rawUrl}${sep}action=all&t=${Date.now()}`;
 
-      if (!key) return alert("Informe sua Gemini API Key no topo.");
-      if (!text) return;
-
-      addBubble(text, "user");
-      promptInput.value = "";
-
-      const sendBtn = document.getElementById("sendAiBtn");
-      sendBtn.disabled = true;
-      setStatus("Consultando IA clínica...");
+      setStatus("Carregando dados da planilha...");
+      saveLoadBtn.disabled = true;
 
       try {
-        const mode = aiModeSelect.value;
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: SYSTEM_PROMPTS[mode] }]
-              },
-              contents: [
-                { role: "user", parts: [{ text }] }
-              ]
-            })
-          }
-        );
+        const resp = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
+        const rawText = await resp.text();
+
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Resposta não é JSON válido: ${rawText.slice(0, 120)}`);
+        }
+
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Falha reportada pelo Google Apps Script.");
+        }
+
+        medsData = Array.isArray(data.meds) ? data.meds : [];
+        protocolsData = Array.isArray(data.protocols) ? data.protocols : [];
+
+        updateStats();
+        renderCurrentTab();
+
+        const uMeds = getUniqueMeds(medsData).length;
+        const uProts = getUniqueProtocols(protocolsData).length;
+        setStatus(`Planilha carregada: ${uMeds} medicamentos e ${uProts} protocolos/fórmulas ativos.`);
+      } catch (err) {
+        setStatus(`Erro ao carregar planilha: ${err.message}`, true);
+      } finally {
+        saveLoadBtn.disabled = false;
+      }
+    }
+
+    function buildSystemInstruction(mode) {
+      const base = "Você é um assistente clínico de apoio à decisão médica em português. Seja objetivo, claro, seguro e destaque sinais de alarme (red flags) sempre que aplicável. Não substitui o julgamento clínico presencial.";
+      if (mode === "soap") {
+        return `${base} Organize a resposta em S (Subjetivo), O (Objetivo), A (Avaliação) e P (Plano), destacando Red Flags no final.`;
+      }
+      if (mode === "hipoteses") {
+        return `${base} Liste as principais hipóteses diagnósticas (prováveis e graves a descartar) e os exames complementares iniciais indicados.`;
+      }
+      if (mode === "conduta") {
+        return `${base} Estruture a conduta clínica inicial, medidas gerais, esquemas/posologias de referência quando aplicáveis e critérios de encaminhamento/internação.`;
+      }
+      return `${base} Redija orientações claras para o paciente e sinais de retorno imediato à emergência.`;
+    }
+
+    async function askGemini() {
+      const apiKey = geminiKeyInput.value.trim();
+      const userPrompt = promptInput.value.trim();
+
+      if (!apiKey) {
+        setStatus("Informe a chave da API Gemini antes de consultar.", true);
+        return;
+      }
+      if (!userPrompt) {
+        setStatus("Digite um caso clínico ou insira um item antes de consultar a IA.", true);
+        return;
+      }
+
+      localStorage.setItem(LS_GEMINI_KEY, apiKey);
+      appendChat("user", userPrompt);
+      promptInput.value = "";
+      askAiBtn.disabled = true;
+      setStatus(`Consultando ${MODEL_NAME}...`);
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction(modeSelect.value) }]
+            },
+            contents: [
+              {
+                role: "user",
+                parts: [{ text: userPrompt }]
+              }
+            ]
+          })
+        });
 
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error?.message || "Erro na API do Gemini.");
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
+        }
 
-        const out = data.candidates?.[0]?.content?.parts?.map(p => p.text).join("\n") || "Sem resposta.";
-        lastAiText = out;
-        addBubble(out, "ai");
-        setStatus("Resposta da IA pronta.");
+        const replyText =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((part) => part.text || "")
+            .join("")
+            .trim() || "Sem resposta textual retornada pelo modelo.";
+
+        appendChat("ai", replyText);
+        setStatus(`Resposta gerada com ${MODEL_NAME}.`);
       } catch (err) {
-        addBubble(`Erro: ${err.message}`, "ai");
-        setStatus("Falha na consulta à IA.");
+        appendChat("ai", `Erro na consulta à IA: ${err.message}`);
+        setStatus(`Erro na consulta à IA: ${err.message}`, true);
       } finally {
-        sendBtn.disabled = false;
+        askAiBtn.disabled = false;
       }
+    }
+
+    saveLoadBtn.addEventListener("click", () => {
+      const url = gasUrlInput.value.trim();
+      const key = geminiKeyInput.value.trim();
+      if (url) localStorage.setItem(LS_GAS_URL, url);
+      if (key) localStorage.setItem(LS_GEMINI_KEY, key);
+      loadDatabase();
     });
 
-    document.getElementById("copyLastAiBtn").addEventListener("click", async () => {
-      if (!lastAiText) return;
-      await navigator.clipboard.writeText(lastAiText);
-      setStatus("Última resposta copiada.");
+    tabProtocolsBtn.addEventListener("click", () => {
+      activeTab = "protocols";
+      tabProtocolsBtn.classList.add("active");
+      tabMedsBtn.classList.remove("active");
+      renderCurrentTab();
     });
 
-    document.getElementById("clearChatBtn").addEventListener("click", () => {
-      chatBox.innerHTML = `<div class="msg ai">Chat limpo. Pronto para o próximo caso.</div>`;
-      lastAiText = "";
+    tabMedsBtn.addEventListener("click", () => {
+      activeTab = "meds";
+      tabMedsBtn.classList.add("active");
+      tabProtocolsBtn.classList.remove("active");
+      renderCurrentTab();
     });
 
-    searchMedInput.addEventListener("input", renderMeds);
-    origemFilter.addEventListener("change", renderMeds);
-    catFilter.addEventListener("change", renderMeds);
-    searchProtInput.addEventListener("input", renderProtocols);
+    searchInput.addEventListener("input", renderCurrentTab);
+    askAiBtn.addEventListener("click", askGemini);
+    clearChatBtn.addEventListener("click", () => {
+      chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
+    });
 
-    if (gasUrlInput.value.trim()) loadDatabase();
+    gasUrlInput.value = localStorage.getItem(LS_GAS_URL) || "";
+    geminiKeyInput.value = localStorage.getItem(LS_GEMINI_KEY) || "";
+    updateStats();
+    renderCurrentTab();
+
+    if (gasUrlInput.value.trim()) {
+      loadDatabase();
+    }
   </script>
 </body>
 </html>
