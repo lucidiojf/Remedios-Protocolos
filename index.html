@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Telemedicina — IA Clínica + Consultório</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -31,6 +32,10 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+    }
+
+    body.tg-miniapp {
+      padding-bottom: 28px;
     }
 
     header.topbar {
@@ -749,6 +754,16 @@
   <div id="printArea"></div>
 
   <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isTelegramMiniApp = Boolean(tg && tg.initDataUnsafe && (tg.initDataUnsafe.user || tg.initData));
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (isTelegramMiniApp) {
+        document.body.classList.add("tg-miniapp");
+      }
+    }
+
     const MODEL_NAME = "gemini-3.5-flash-lite";
     const LS_GAS_URL = "telemed_gas_exec_url_v1";
     const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
@@ -864,8 +879,7 @@
     }
 
     function nowFormatted() {
-      const d = new Date();
-      return d.toLocaleString("pt-BR");
+      return new Date().toLocaleString("pt-BR");
     }
 
     function setStatus(msg, isError = false) {
@@ -1780,6 +1794,10 @@
     updateActivePatientUI();
     renderCurrentTab();
     renderRxPreview();
+
+    if (isTelegramMiniApp && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+      setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}.`);
+    }
 
     if (gasUrlInput.value.trim()) {
       loadDatabase();
