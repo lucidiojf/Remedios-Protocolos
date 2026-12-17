@@ -1785,7 +1785,7 @@ const callBtn = document.createElement("button");
       renderCurrentTab();
     });
 
-    searchInput.addEventListener("input", renderCurrentTab);
+  searchInput.addEventListener("input", renderCurrentTab);
     askAiBtn.addEventListener("click", askGemini);
     saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
     clearChatBtn.addEventListener("click", () => {
@@ -1802,7 +1802,6 @@ const callBtn = document.createElement("button");
     renderCurrentTab();
     renderRxPreview();
 
-});
     if (isTelegramMiniApp && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
       setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}.`);
     }
@@ -1810,6 +1809,7 @@ const callBtn = document.createElement("button");
     if (gasUrlInput.value.trim()) {
       loadDatabase();
     }
+  });
   </script>
 </body>
 </html>
