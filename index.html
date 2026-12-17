@@ -1331,7 +1331,7 @@
         actions.className = "controls-row";
         actions.style.marginTop = "0";
 
-        const callBtn = document.createElement("button");
+       const callBtn = document.createElement("button");
         callBtn.type = "button";
         callBtn.className = "insert-btn";
         callBtn.textContent = "Atender na IA";
@@ -1351,10 +1351,23 @@
             paciente_nome: a.paciente_nome,
             tipo: a.tipo,
             status: "Em atendimento",
-            motivo: a.motivo
+            motivo: a.motivo,
+            link_meet: a.link_meet || ""
           });
           await loadConsultorio();
+          if (meetLink) acoesDiv.appendChild(meetLink);
         });
+
+        const meetUrl = String(a.link_meet || "").trim();
+        let meetLink = null;
+        if (meetUrl) {
+          meetLink = document.createElement("a");
+          meetLink.href = meetUrl;
+          meetLink.target = "_blank";
+          meetLink.rel = "noopener noreferrer";
+          meetLink.className = "insert-btn";
+          meetLink.textContent = "Google Meet";
+        }
 
         const doneBtn = document.createElement("button");
         doneBtn.type = "button";
