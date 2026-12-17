@@ -346,6 +346,10 @@
       padding: 6px 10px;
       font-size: 0.78rem;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .form-grid {
@@ -1331,7 +1335,7 @@
         actions.className = "controls-row";
         actions.style.marginTop = "0";
 
-const callBtn = document.createElement("button");
+        const callBtn = document.createElement("button");
         callBtn.type = "button";
         callBtn.className = "insert-btn";
         callBtn.textContent = "Atender na IA";
@@ -1391,6 +1395,13 @@ const callBtn = document.createElement("button");
         actions.appendChild(callBtn);
         actions.appendChild(doneBtn);
         if (meetLink) actions.appendChild(meetLink);
+        header.appendChild(info);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        agendaList.appendChild(card);
+      });
+    }
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
@@ -1785,7 +1796,7 @@ const callBtn = document.createElement("button");
       renderCurrentTab();
     });
 
-  searchInput.addEventListener("input", renderCurrentTab);
+    searchInput.addEventListener("input", renderCurrentTab);
     askAiBtn.addEventListener("click", askGemini);
     saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
     clearChatBtn.addEventListener("click", () => {
@@ -1809,7 +1820,6 @@ const callBtn = document.createElement("button");
     if (gasUrlInput.value.trim()) {
       loadDatabase();
     }
-  });
   </script>
 </body>
 </html>
