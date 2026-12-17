@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telemedicina — IA Clínica + Medicamentos &amp; Protocolos</title>
+  <title>Telemedicina — IA Clínica + Consultório</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -44,7 +44,7 @@
     }
 
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -68,13 +68,36 @@
     }
 
     .config-bar {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 12px auto 0;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) auto;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) auto auto;
       gap: 8px;
       align-items: center;
+    }
+
+    .main-nav {
+      max-width: 1360px;
+      margin: 10px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
     input, select, textarea, button {
@@ -127,7 +150,7 @@
     }
 
     .status-banner {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 10px auto 0;
       padding: 0 16px;
     }
@@ -147,10 +170,18 @@
       color: var(--danger-text);
     }
 
-    main.grid {
-      max-width: 1320px;
+    .view-section {
+      max-width: 1360px;
       margin: 12px auto 28px;
       padding: 0 16px;
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
       gap: 14px;
@@ -158,11 +189,8 @@
     }
 
     @media (max-width: 960px) {
-      main.grid {
-        grid-template-columns: 1fr;
-      }
-      .config-bar {
-        grid-template-columns: 1fr;
+      .grid-2, .config-bar, .form-grid {
+        grid-template-columns: 1fr !important;
       }
     }
 
@@ -180,9 +208,24 @@
       color: var(--primary);
     }
 
+    .patient-chip {
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      color: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .chat-log {
-      min-height: 240px;
-      max-height: 460px;
+      min-height: 220px;
+      max-height: 430px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -220,7 +263,7 @@
     }
 
     .controls-row > select {
-      flex: 1 1 200px;
+      flex: 1 1 190px;
     }
 
     .tabs {
@@ -268,6 +311,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .item-title {
@@ -286,7 +330,7 @@
       color: var(--text);
       margin-top: 6px;
       white-space: pre-wrap;
-      max-height: 130px;
+      max-height: 140px;
       overflow-y: auto;
       background: var(--bg);
       padding: 7px 9px;
@@ -298,13 +342,31 @@
       font-size: 0.78rem;
       white-space: nowrap;
     }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <h1 class="brand-title">Telemedicina — IA Clínica + Base da Planilha</h1>
-      <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas</span>
+      <h1 class="brand-title">Telemedicina — IA Clínica + Consultório</h1>
+      <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas • 0 pacientes</span>
     </div>
   </header>
 
@@ -312,44 +374,193 @@
     <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" autocomplete="off" />
     <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza...)" autocomplete="off" />
     <button id="saveLoadBtn" type="button">Salvar &amp; Carregar</button>
+    <button id="syncConsultorioBtn" type="button" class="secondary">Sincronizar Agenda/Pacientes</button>
   </section>
+
+  <nav class="main-nav" aria-label="Módulos do aplicativo">
+    <button id="navAiBtn" type="button" class="nav-btn active">IA Clínica</button>
+    <button id="navPatientsBtn" type="button" class="nav-btn">Pacientes</button>
+    <button id="navAgendaBtn" type="button" class="nav-btn">Agendamentos</button>
+    <button id="navProntuarioBtn" type="button" class="nav-btn">Prontuário</button>
+  </nav>
 
   <div class="status-banner">
     <div id="statusBox" class="status-box">Pronto. Informe a URL /exec e a chave Gemini, depois clique em Salvar &amp; Carregar.</div>
   </div>
 
-  <main class="grid">
-    <section class="card" aria-label="Assistente de IA Clínica">
-      <h2>Assistente de IA Clínica (gemini-3.5-flash-lite)</h2>
-      <div id="chatLog" class="chat-log">
-        <div class="msg ai">Pronto. Descreva o caso clínico ou use os botões <strong>+ Inserir na IA</strong> para puxar um medicamento ou protocolo/fórmula direto para a análise.</div>
+  <!-- ABA 1: IA CLÍNICA + MEDICAMENTOS E PROTOCOLOS -->
+  <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Assistente de IA Clínica (gemini-3.5-flash-lite)</h2>
+
+        <div class="patient-chip">
+          <span id="activePatientBanner">Paciente ativo: Nenhum selecionado</span>
+          <button id="clearActivePatientBtn" type="button" class="secondary insert-btn">Limpar paciente</button>
+        </div>
+
+        <div id="chatLog" class="chat-log">
+          <div class="msg ai">Pronto. Descreva o caso clínico ou use os botões <strong>+ Inserir na IA</strong> para puxar um medicamento ou protocolo/fórmula direto para a análise.</div>
+        </div>
+
+        <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / sintomas..."></textarea>
+
+        <div class="controls-row">
+          <select id="modeSelect">
+            <option value="soap">Estruturar caso em SOAP + Red Flags</option>
+            <option value="hipoteses">Hipóteses diagnósticas e exames</option>
+            <option value="conduta">Conduta e prescrição orientativa</option>
+            <option value="orientacoes">Orientações ao paciente e retorno</option>
+          </select>
+          <button id="askAiBtn" type="button">Consultar IA</button>
+          <button id="saveEvolucaoBtn" type="button" class="secondary">Salvar no Prontuário</button>
+          <button id="clearChatBtn" type="button" class="secondary">Limpar</button>
+        </div>
       </div>
 
-      <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / sintomas..."></textarea>
+      <div class="card">
+        <div class="tabs">
+          <button id="tabProtocolsBtn" type="button" class="tab-btn active">Protocolos &amp; Fórmulas</button>
+          <button id="tabMedsBtn" type="button" class="tab-btn">Medicamentos</button>
+        </div>
 
-      <div class="controls-row">
-        <select id="modeSelect">
-          <option value="soap">Estruturar caso em SOAP + Red Flags</option>
-          <option value="hipoteses">Hipóteses diagnósticas e exames</option>
-          <option value="conduta">Conduta e prescrição orientativa</option>
-          <option value="orientacoes">Orientações ao paciente e retorno</option>
+        <input id="searchInput" type="search" placeholder="Buscar por título, sintoma, princípio ou categoria..." />
+        <div id="listMeta" class="list-meta">Exibindo 0 itens</div>
+        <div id="itemsList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: PACIENTES -->
+  <section id="viewPatients" class="view-section" aria-label="Pacientes">
+    <div class="grid-2">
+      <div class="card">
+        <h2 id="patientFormTitle">Cadastrar / Editar Paciente</h2>
+        <form id="patientForm" class="form-grid">
+          <input id="pacIdInput" type="hidden" />
+          <div class="form-full">
+            <label for="pacNomeInput">Nome completo *</label>
+            <input id="pacNomeInput" type="text" required placeholder="Nome do paciente" />
+          </div>
+          <div>
+            <label for="pacCpfInput">CPF / Cartão</label>
+            <input id="pacCpfInput" type="text" placeholder="000.000.000-00" />
+          </div>
+          <div>
+            <label for="pacTelInput">Telefone / WhatsApp</label>
+            <input id="pacTelInput" type="tel" placeholder="(84) 99999-9999" />
+          </div>
+          <div>
+            <label for="pacNascInput">Data de nascimento</label>
+            <input id="pacNascInput" type="date" />
+          </div>
+          <div>
+            <label for="pacAlergiasInput">Alergias</label>
+            <input id="pacAlergiasInput" type="text" placeholder="Ex.: Dipirona, Penicilina, NKDA" />
+          </div>
+          <div class="form-full">
+            <label for="pacComorbInput">Comorbidades / Medicações em uso</label>
+            <input id="pacComorbInput" type="text" placeholder="Ex.: HAS, DM2, Losartana 50mg..." />
+          </div>
+          <div class="form-full">
+            <label for="pacObsInput">Observações clínicas</label>
+            <textarea id="pacObsInput" rows="2" placeholder="Histórico relevante, observações..."></textarea>
+          </div>
+          <div class="form-full controls-row">
+            <button type="submit" id="savePatientBtn">Salvar Paciente</button>
+            <button type="button" id="resetPatientBtn" class="secondary">Novo / Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Pacientes Cadastrados</h2>
+        <input id="patientSearchInput" type="search" placeholder="Buscar paciente por nome, CPF ou alergia..." />
+        <div id="patientsMeta" class="list-meta">0 pacientes</div>
+        <div id="patientsList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: AGENDAMENTOS -->
+  <section id="viewAgenda" class="view-section" aria-label="Agendamentos">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Novo / Editar Agendamento</h2>
+        <form id="agendaForm" class="form-grid">
+          <input id="agIdInput" type="hidden" />
+          <div class="form-full">
+            <label for="agPacienteSelect">Paciente cadastrado</label>
+            <select id="agPacienteSelect">
+              <option value="">-- Selecione ou digite abaixo --</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label for="agPacienteNomeInput">Nome do paciente *</label>
+            <input id="agPacienteNomeInput" type="text" required placeholder="Nome do paciente" />
+          </div>
+          <div>
+            <label for="agDataInput">Data *</label>
+            <input id="agDataInput" type="date" required />
+          </div>
+          <div>
+            <label for="agHoraInput">Hora *</label>
+            <input id="agHoraInput" type="time" required />
+          </div>
+          <div>
+            <label for="agTipoInput">Tipo de atendimento</label>
+            <select id="agTipoInput">
+              <option value="Telemedicina">Telemedicina</option>
+              <option value="Consulta">Consulta</option>
+              <option value="Retorno">Retorno</option>
+            </select>
+          </div>
+          <div>
+            <label for="agStatusInput">Status</label>
+            <select id="agStatusInput">
+              <option value="Agendado">Agendado</option>
+              <option value="Em atendimento">Em atendimento</option>
+              <option value="Concluído">Concluído</option>
+              <option value="Faltou">Faltou</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label for="agMotivoInput">Queixa / Motivo</label>
+            <input id="agMotivoInput" type="text" placeholder="Ex.: Revisão de exames, dor torácica..." />
+          </div>
+          <div class="form-full controls-row">
+            <button type="submit" id="saveAgendaBtn">Salvar Agendamento</button>
+            <button type="button" id="resetAgendaBtn" class="secondary">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Agenda</h2>
+        <div class="controls-row" style="margin-bottom:8px;">
+          <input id="agendaFilterDateInput" type="date" />
+          <button id="clearAgendaDateBtn" type="button" class="secondary insert-btn">Todas as datas</button>
+        </div>
+        <div id="agendaMeta" class="list-meta">0 agendamentos</div>
+        <div id="agendaList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 4: PRONTUÁRIO -->
+  <section id="viewProntuario" class="view-section" aria-label="Prontuário">
+    <div class="card">
+      <h2>Histórico Clínico / Prontuário</h2>
+      <div class="controls-row" style="margin-bottom:10px;">
+        <select id="prontuarioFilterPatientSelect">
+          <option value="">Todos os pacientes</option>
         </select>
-        <button id="askAiBtn" type="button">Consultar IA</button>
-        <button id="clearChatBtn" type="button" class="secondary">Limpar</button>
+        <input id="prontuarioSearchInput" type="search" placeholder="Filtrar evoluções por palavra-chave..." style="flex:1 1 220px;" />
       </div>
-    </section>
-
-    <section class="card" aria-label="Base de Medicamentos e Protocolos">
-      <div class="tabs">
-        <button id="tabProtocolsBtn" type="button" class="tab-btn active">Protocolos &amp; Fórmulas</button>
-        <button id="tabMedsBtn" type="button" class="tab-btn">Medicamentos</button>
-      </div>
-
-      <input id="searchInput" type="search" placeholder="Buscar por título, sintoma, princípio ou categoria..." />
-      <div id="listMeta" class="list-meta">Exibindo 0 itens</div>
-      <div id="itemsList" class="items-list"></div>
-    </section>
-  </main>
+      <div id="prontuarioMeta" class="list-meta">0 registros</div>
+      <div id="prontuarioList" class="items-list"></div>
+    </div>
+  </section>
 
   <script>
     const MODEL_NAME = "gemini-3.5-flash-lite";
@@ -358,18 +569,41 @@
 
     let medsData = [];
     let protocolsData = [];
+    let patientsData = [];
+    let agendaData = [];
+    let prontuarioData = [];
     let activeTab = "protocols";
+    let activePatient = null;
+    let lastAiReply = "";
+    let lastUserPrompt = "";
 
     const gasUrlInput = document.getElementById("gasUrlInput");
     const geminiKeyInput = document.getElementById("geminiKeyInput");
     const saveLoadBtn = document.getElementById("saveLoadBtn");
+    const syncConsultorioBtn = document.getElementById("syncConsultorioBtn");
     const statusBox = document.getElementById("statusBox");
     const statsPill = document.getElementById("statsPill");
 
+    const navButtons = {
+      ai: document.getElementById("navAiBtn"),
+      patients: document.getElementById("navPatientsBtn"),
+      agenda: document.getElementById("navAgendaBtn"),
+      prontuario: document.getElementById("navProntuarioBtn")
+    };
+    const views = {
+      ai: document.getElementById("viewAi"),
+      patients: document.getElementById("viewPatients"),
+      agenda: document.getElementById("viewAgenda"),
+      prontuario: document.getElementById("viewProntuario")
+    };
+
+    const activePatientBanner = document.getElementById("activePatientBanner");
+    const clearActivePatientBtn = document.getElementById("clearActivePatientBtn");
     const chatLog = document.getElementById("chatLog");
     const promptInput = document.getElementById("promptInput");
     const modeSelect = document.getElementById("modeSelect");
     const askAiBtn = document.getElementById("askAiBtn");
+    const saveEvolucaoBtn = document.getElementById("saveEvolucaoBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
 
     const tabProtocolsBtn = document.getElementById("tabProtocolsBtn");
@@ -377,6 +611,41 @@
     const searchInput = document.getElementById("searchInput");
     const listMeta = document.getElementById("listMeta");
     const itemsList = document.getElementById("itemsList");
+
+    const patientForm = document.getElementById("patientForm");
+    const patientFormTitle = document.getElementById("patientFormTitle");
+    const pacIdInput = document.getElementById("pacIdInput");
+    const pacNomeInput = document.getElementById("pacNomeInput");
+    const pacCpfInput = document.getElementById("pacCpfInput");
+    const pacTelInput = document.getElementById("pacTelInput");
+    const pacNascInput = document.getElementById("pacNascInput");
+    const pacAlergiasInput = document.getElementById("pacAlergiasInput");
+    const pacComorbInput = document.getElementById("pacComorbInput");
+    const pacObsInput = document.getElementById("pacObsInput");
+    const resetPatientBtn = document.getElementById("resetPatientBtn");
+    const patientSearchInput = document.getElementById("patientSearchInput");
+    const patientsMeta = document.getElementById("patientsMeta");
+    const patientsList = document.getElementById("patientsList");
+
+    const agendaForm = document.getElementById("agendaForm");
+    const agIdInput = document.getElementById("agIdInput");
+    const agPacienteSelect = document.getElementById("agPacienteSelect");
+    const agPacienteNomeInput = document.getElementById("agPacienteNomeInput");
+    const agDataInput = document.getElementById("agDataInput");
+    const agHoraInput = document.getElementById("agHoraInput");
+    const agTipoInput = document.getElementById("agTipoInput");
+    const agStatusInput = document.getElementById("agStatusInput");
+    const agMotivoInput = document.getElementById("agMotivoInput");
+    const resetAgendaBtn = document.getElementById("resetAgendaBtn");
+    const agendaFilterDateInput = document.getElementById("agendaFilterDateInput");
+    const clearAgendaDateBtn = document.getElementById("clearAgendaDateBtn");
+    const agendaMeta = document.getElementById("agendaMeta");
+    const agendaList = document.getElementById("agendaList");
+
+    const prontuarioFilterPatientSelect = document.getElementById("prontuarioFilterPatientSelect");
+    const prontuarioSearchInput = document.getElementById("prontuarioSearchInput");
+    const prontuarioMeta = document.getElementById("prontuarioMeta");
+    const prontuarioList = document.getElementById("prontuarioList");
 
     function norm(str) {
       return String(str || "")
@@ -392,10 +661,11 @@
       statusBox.classList.toggle("error", Boolean(isError));
     }
 
-    function updateStats() {
-      const uniqueMedsCount = getUniqueMeds(medsData).length;
-      const uniqueProtsCount = getUniqueProtocols(protocolsData).length;
-      statsPill.textContent = `${uniqueMedsCount} medicamentos • ${uniqueProtsCount} protocolos/fórmulas`;
+    function switchMainView(viewKey) {
+      Object.keys(views).forEach((k) => {
+        views[k].classList.toggle("active", k === viewKey);
+        navButtons[k].classList.toggle("active", k === viewKey);
+      });
     }
 
     function getUniqueProtocols(list) {
@@ -422,6 +692,39 @@
         unicos.push(m);
       }
       return unicos;
+    }
+
+    function updateStats() {
+      const uMeds = getUniqueMeds(medsData).length;
+      const uProts = getUniqueProtocols(protocolsData).length;
+      statsPill.textContent = `${uMeds} medicamentos • ${uProts} protocolos/fórmulas • ${patientsData.length} pacientes`;
+    }
+
+    function updateActivePatientUI() {
+      if (!activePatient) {
+        activePatientBanner.textContent = "Paciente ativo: Nenhum selecionado";
+        return;
+      }
+      const extras = [
+        activePatient.alergias ? `Alergias: ${activePatient.alergias}` : "",
+        activePatient.comorbidades ? `Comorbidades: ${activePatient.comorbidades}` : ""
+      ].filter(Boolean).join(" | ");
+      activePatientBanner.textContent = `Paciente ativo: ${activePatient.nome}${extras ? " (" + extras + ")" : ""}`;
+    }
+
+    function startAtendimento(patient) {
+      activePatient = patient;
+      updateActivePatientUI();
+      const resumoPac = [
+        `PACIENTE: ${patient.nome}`,
+        patient.nascimento ? `Nascimento: ${patient.nascimento}` : "",
+        patient.alergias ? `Alergias: ${patient.alergias}` : "",
+        patient.comorbidades ? `Comorbidades/Medicações: ${patient.comorbidades}` : "",
+        patient.observacoes ? `Observações: ${patient.observacoes}` : ""
+      ].filter(Boolean).join("\n");
+      insertIntoPrompt(resumoPac);
+      switchMainView("ai");
+      setStatus(`Atendimento iniciado para ${patient.nome}.`);
     }
 
     function appendChat(role, text) {
@@ -482,7 +785,10 @@
           p.conduta ? `CONDUTA:\n${p.conduta}` : ""
         ].filter(Boolean).join("\n\n");
 
-        btn.addEventListener("click", () => insertIntoPrompt(resumo));
+        btn.addEventListener("click", () => {
+          insertIntoPrompt(resumo);
+          switchMainView("ai");
+        });
 
         header.appendChild(titleWrap);
         header.appendChild(btn);
@@ -551,7 +857,10 @@
           m.poso ? `Posologia / Orientações:\n${m.poso}` : ""
         ].filter(Boolean).join("\n");
 
-        btn.addEventListener("click", () => insertIntoPrompt(resumo));
+        btn.addEventListener("click", () => {
+          insertIntoPrompt(resumo);
+          switchMainView("ai");
+        });
 
         header.appendChild(titleWrap);
         header.appendChild(btn);
@@ -570,11 +879,286 @@
     }
 
     function renderCurrentTab() {
-      if (activeTab === "protocols") {
-        renderProtocols();
-      } else {
-        renderMeds();
+      if (activeTab === "protocols") renderProtocols();
+      else renderMeds();
+    }
+
+    function populatePatientSelects() {
+      const optionsHtml = [`<option value="">-- Selecione um paciente --</option>`]
+        .concat(
+          patientsData.map((p) => `<option value="${String(p.id || "")}">${p.nome || "Sem nome"}</option>`)
+        );
+      agPacienteSelect.innerHTML = optionsHtml.join("");
+
+      const currentPront = prontuarioFilterPatientSelect.value;
+      const prontOptions = [`<option value="">Todos os pacientes</option>`]
+        .concat(
+          patientsData.map((p) => `<option value="${String(p.nome || "")}">${p.nome || "Sem nome"}</option>`)
+        );
+      prontuarioFilterPatientSelect.innerHTML = prontOptions.join("");
+      if (currentPront) prontuarioFilterPatientSelect.value = currentPront;
+    }
+
+    function renderPatients() {
+      const q = norm(patientSearchInput.value);
+      const list = q
+        ? patientsData.filter((p) =>
+            norm(`${p.nome || ""} ${p.cpf || ""} ${p.telefone || ""} ${p.alergias || ""} ${p.comorbidades || ""}`).includes(q)
+          )
+        : patientsData;
+
+      patientsMeta.textContent = `Exibindo ${list.length} de ${patientsData.length} pacientes`;
+      patientsList.innerHTML = "";
+
+      if (!list.length) {
+        patientsList.innerHTML = `<div class="item-sub">Nenhum paciente encontrado.</div>`;
+        return;
       }
+
+      list.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = p.nome || "Sem nome";
+
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
+        sub.textContent = [
+          p.telefone ? `Tel: ${p.telefone}` : "",
+          p.cpf ? `CPF: ${p.cpf}` : "",
+          p.alergias ? `Alergias: ${p.alergias}` : ""
+        ].filter(Boolean).join(" • ");
+
+        info.appendChild(title);
+        if (sub.textContent) info.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "controls-row";
+        actions.style.marginTop = "0";
+
+        const atendBtn = document.createElement("button");
+        atendBtn.type = "button";
+        atendBtn.className = "insert-btn";
+        atendBtn.textContent = "Iniciar Atendimento";
+        atendBtn.addEventListener("click", () => startAtendimento(p));
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "secondary insert-btn";
+        editBtn.textContent = "Editar";
+        editBtn.addEventListener("click", () => {
+          pacIdInput.value = p.id || "";
+          pacNomeInput.value = p.nome || "";
+          pacCpfInput.value = p.cpf || "";
+          pacTelInput.value = p.telefone || "";
+          pacNascInput.value = p.nascimento || "";
+          pacAlergiasInput.value = p.alergias || "";
+          pacComorbInput.value = p.comorbidades || "";
+          pacObsInput.value = p.observacoes || "";
+          patientFormTitle.textContent = `Editando: ${p.nome || "Paciente"}`;
+        });
+
+        actions.appendChild(atendBtn);
+        actions.appendChild(editBtn);
+        header.appendChild(info);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        if (p.comorbidades || p.observacoes) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = [
+            p.comorbidades ? `Comorbidades: ${p.comorbidades}` : "",
+            p.observacoes ? `Obs.: ${p.observacoes}` : ""
+          ].filter(Boolean).join("\n");
+          card.appendChild(body);
+        }
+
+        patientsList.appendChild(card);
+      });
+    }
+
+    function renderAgenda() {
+      const dateFilter = agendaFilterDateInput.value;
+      const list = dateFilter
+        ? agendaData.filter((a) => String(a.data || "").slice(0, 10) === dateFilter)
+        : agendaData;
+
+      agendaMeta.textContent = `Exibindo ${list.length} de ${agendaData.length} agendamentos`;
+      agendaList.innerHTML = "";
+
+      if (!list.length) {
+        agendaList.innerHTML = `<div class="item-sub">Nenhum agendamento encontrado.</div>`;
+        return;
+      }
+
+      list.forEach((a) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = `${a.data || ""} ${a.hora || ""} — ${a.paciente_nome || "Paciente"}`;
+
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
+        sub.textContent = `${a.tipo || "Consulta"} • Status: ${a.status || "Agendado"}${a.motivo ? " • " + a.motivo : ""}`;
+
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "controls-row";
+        actions.style.marginTop = "0";
+
+        const callBtn = document.createElement("button");
+        callBtn.type = "button";
+        callBtn.className = "insert-btn";
+        callBtn.textContent = "Atender na IA";
+        callBtn.addEventListener("click", async () => {
+          const found = patientsData.find((p) => String(p.id) === String(a.paciente_id)) || {
+            id: a.paciente_id || "",
+            nome: a.paciente_nome || "Paciente"
+          };
+          if (a.motivo) insertIntoPrompt(`Motivo do agendamento: ${a.motivo}`);
+          startAtendimento(found);
+          await postGas({
+            action: "upsert_agendamento",
+            id: a.id,
+            data: a.data,
+            hora: a.hora,
+            paciente_id: a.paciente_id,
+            paciente_nome: a.paciente_nome,
+            tipo: a.tipo,
+            status: "Em atendimento",
+            motivo: a.motivo
+          });
+          await loadConsultorio();
+        });
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "secondary insert-btn";
+        doneBtn.textContent = "Concluir";
+        doneBtn.addEventListener("click", async () => {
+          await postGas({
+            action: "upsert_agendamento",
+            id: a.id,
+            data: a.data,
+            hora: a.hora,
+            paciente_id: a.paciente_id,
+            paciente_nome: a.paciente_nome,
+            tipo: a.tipo,
+            status: "Concluído",
+            motivo: a.motivo
+          });
+          await loadConsultorio();
+        });
+
+        actions.appendChild(callBtn);
+        actions.appendChild(doneBtn);
+        header.appendChild(info);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        agendaList.appendChild(card);
+      });
+    }
+
+    function renderProntuario() {
+      const pacFilter = norm(prontuarioFilterPatientSelect.value);
+      const q = norm(prontuarioSearchInput.value);
+
+      const list = prontuarioData.filter((ev) => {
+        const matchPac = !pacFilter || norm(ev.paciente_nome) === pacFilter;
+        const matchQ = !q || norm(`${ev.paciente_nome || ""} ${ev.queixa_soap || ""} ${ev.conduta_ia || ""}`).includes(q);
+        return matchPac && matchQ;
+      });
+
+      prontuarioMeta.textContent = `Exibindo ${list.length} de ${prontuarioData.length} evoluções`;
+      prontuarioList.innerHTML = "";
+
+      if (!list.length) {
+        prontuarioList.innerHTML = `<div class="item-sub">Nenhuma evolução registrada.</div>`;
+        return;
+      }
+
+      list.slice().reverse().forEach((ev) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = `${ev.paciente_nome || "Paciente"} — ${String(ev.data_hora || "").replace("T", " ").slice(0, 16)}`;
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        body.textContent = [
+          ev.queixa_soap ? `CASO / QUEIXA:\n${ev.queixa_soap}` : "",
+          ev.conduta_ia ? `CONDUTA / RESPOSTA IA:\n${ev.conduta_ia}` : ""
+        ].filter(Boolean).join("\n\n");
+
+        card.appendChild(title);
+        card.appendChild(body);
+        prontuarioList.appendChild(card);
+      });
+    }
+
+    async function postGas(payload) {
+      const rawUrl = gasUrlInput.value.trim();
+      if (!rawUrl) {
+        throw new Error("Informe a URL /exec do Google Apps Script.");
+      }
+      const resp = await fetch(rawUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Resposta não JSON do POST: ${text.slice(0, 120)}`);
+      }
+      if (json && json.ok === false) {
+        throw new Error(json.error || "Falha ao gravar na planilha.");
+      }
+      return json;
+    }
+
+    async function loadConsultorio() {
+      const rawUrl = gasUrlInput.value.trim();
+      if (!rawUrl) return;
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      const resp = await fetch(`${rawUrl}${sep}action=consultorio_all&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const text = await resp.text();
+      const data = JSON.parse(text);
+      if (data && data.ok === false) {
+        throw new Error(data.error || "Erro ao carregar consultório.");
+      }
+      patientsData = Array.isArray(data.pacientes) ? data.pacientes : [];
+      agendaData = Array.isArray(data.agendamentos) ? data.agendamentos : [];
+      prontuarioData = Array.isArray(data.prontuario) ? data.prontuario : [];
+
+      updateStats();
+      populatePatientSelects();
+      renderPatients();
+      renderAgenda();
+      renderProntuario();
     }
 
     async function loadDatabase() {
@@ -608,12 +1192,17 @@
         medsData = Array.isArray(data.meds) ? data.meds : [];
         protocolsData = Array.isArray(data.protocols) ? data.protocols : [];
 
-        updateStats();
+        try {
+          await loadConsultorio();
+        } catch {
+          updateStats();
+        }
+
         renderCurrentTab();
 
         const uMeds = getUniqueMeds(medsData).length;
         const uProts = getUniqueProtocols(protocolsData).length;
-        setStatus(`Planilha carregada: ${uMeds} medicamentos e ${uProts} protocolos/fórmulas ativos.`);
+        setStatus(`Planilha carregada: ${uMeds} medicamentos, ${uProts} protocolos/fórmulas e ${patientsData.length} pacientes.`);
       } catch (err) {
         setStatus(`Erro ao carregar planilha: ${err.message}`, true);
       } finally {
@@ -649,6 +1238,7 @@
       }
 
       localStorage.setItem(LS_GEMINI_KEY, apiKey);
+      lastUserPrompt = userPrompt;
       appendChat("user", userPrompt);
       promptInput.value = "";
       askAiBtn.disabled = true;
@@ -683,6 +1273,7 @@
             .join("")
             .trim() || "Sem resposta textual retornada pelo modelo.";
 
+        lastAiReply = replyText;
         appendChat("ai", replyText);
         setStatus(`Resposta gerada com ${MODEL_NAME}.`);
       } catch (err) {
@@ -693,12 +1284,140 @@
       }
     }
 
+    async function saveCurrentToProntuario() {
+      const queixa = lastUserPrompt || promptInput.value.trim();
+      const conduta = lastAiReply;
+      if (!queixa && !conduta) {
+        setStatus("Não há caso ou resposta da IA para salvar no prontuário.", true);
+        return;
+      }
+
+      saveEvolucaoBtn.disabled = true;
+      setStatus("Salvando evolução no prontuário...");
+      try {
+        await postGas({
+          action: "add_evolucao",
+          data_hora: new Date().toISOString(),
+          paciente_id: activePatient ? activePatient.id || "" : "",
+          paciente_nome: activePatient ? activePatient.nome || "Paciente avulso" : "Paciente avulso",
+          agendamento_id: "",
+          queixa_soap: queixa,
+          conduta_ia: conduta
+        });
+        await loadConsultorio();
+        setStatus("Evolução salva no Prontuário com sucesso.");
+      } catch (err) {
+        setStatus(`Erro ao salvar prontuário: ${err.message}`, true);
+      } finally {
+        saveEvolucaoBtn.disabled = false;
+      }
+    }
+
+    patientForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pacNomeInput.value.trim()) return;
+      try {
+        setStatus("Salvando paciente...");
+        await postGas({
+          action: "upsert_paciente",
+          id: pacIdInput.value.trim() || "",
+          nome: pacNomeInput.value.trim(),
+          cpf: pacCpfInput.value.trim(),
+          telefone: pacTelInput.value.trim(),
+          nascimento: pacNascInput.value.trim(),
+          alergias: pacAlergiasInput.value.trim(),
+          comorbidades: pacComorbInput.value.trim(),
+          observacoes: pacObsInput.value.trim()
+        });
+        patientForm.reset();
+        pacIdInput.value = "";
+        patientFormTitle.textContent = "Cadastrar / Editar Paciente";
+        await loadConsultorio();
+        setStatus("Paciente salvo na planilha.");
+      } catch (err) {
+        setStatus(`Erro ao salvar paciente: ${err.message}`, true);
+      }
+    });
+
+    resetPatientBtn.addEventListener("click", () => {
+      patientForm.reset();
+      pacIdInput.value = "";
+      patientFormTitle.textContent = "Cadastrar / Editar Paciente";
+    });
+
+    agPacienteSelect.addEventListener("change", () => {
+      const selectedId = agPacienteSelect.value;
+      if (!selectedId) return;
+      const found = patientsData.find((p) => String(p.id) === String(selectedId));
+      if (found) agPacienteNomeInput.value = found.nome || "";
+    });
+
+    agendaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!agPacienteNomeInput.value.trim() || !agDataInput.value || !agHoraInput.value) return;
+      try {
+        setStatus("Salvando agendamento...");
+        await postGas({
+          action: "upsert_agendamento",
+          id: agIdInput.value.trim() || "",
+          data: agDataInput.value,
+          hora: agHoraInput.value,
+          paciente_id: agPacienteSelect.value || "",
+          paciente_nome: agPacienteNomeInput.value.trim(),
+          tipo: agTipoInput.value,
+          status: agStatusInput.value,
+          motivo: agMotivoInput.value.trim()
+        });
+        agendaForm.reset();
+        agIdInput.value = "";
+        await loadConsultorio();
+        setStatus("Agendamento salvo na planilha.");
+      } catch (err) {
+        setStatus(`Erro ao salvar agendamento: ${err.message}`, true);
+      }
+    });
+
+    resetAgendaBtn.addEventListener("click", () => {
+      agendaForm.reset();
+      agIdInput.value = "";
+    });
+
+    clearAgendaDateBtn.addEventListener("click", () => {
+      agendaFilterDateInput.value = "";
+      renderAgenda();
+    });
+
+    agendaFilterDateInput.addEventListener("change", renderAgenda);
+    patientSearchInput.addEventListener("input", renderPatients);
+    prontuarioFilterPatientSelect.addEventListener("change", renderProntuario);
+    prontuarioSearchInput.addEventListener("input", renderProntuario);
+
+    clearActivePatientBtn.addEventListener("click", () => {
+      activePatient = null;
+      updateActivePatientUI();
+    });
+
+    navButtons.ai.addEventListener("click", () => switchMainView("ai"));
+    navButtons.patients.addEventListener("click", () => switchMainView("patients"));
+    navButtons.agenda.addEventListener("click", () => switchMainView("agenda"));
+    navButtons.prontuario.addEventListener("click", () => switchMainView("prontuario"));
+
     saveLoadBtn.addEventListener("click", () => {
       const url = gasUrlInput.value.trim();
       const key = geminiKeyInput.value.trim();
       if (url) localStorage.setItem(LS_GAS_URL, url);
       if (key) localStorage.setItem(LS_GEMINI_KEY, key);
       loadDatabase();
+    });
+
+    syncConsultorioBtn.addEventListener("click", async () => {
+      try {
+        setStatus("Sincronizando pacientes, agenda e prontuário...");
+        await loadConsultorio();
+        setStatus("Pacientes, agenda e prontuário sincronizados.");
+      } catch (err) {
+        setStatus(`Erro ao sincronizar consultório: ${err.message}`, true);
+      }
     });
 
     tabProtocolsBtn.addEventListener("click", () => {
@@ -717,13 +1436,17 @@
 
     searchInput.addEventListener("input", renderCurrentTab);
     askAiBtn.addEventListener("click", askGemini);
+    saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
     clearChatBtn.addEventListener("click", () => {
+      lastAiReply = "";
+      lastUserPrompt = "";
       chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
     });
 
     gasUrlInput.value = localStorage.getItem(LS_GAS_URL) || "";
     geminiKeyInput.value = localStorage.getItem(LS_GEMINI_KEY) || "";
     updateStats();
+    updateActivePatientUI();
     renderCurrentTab();
 
     if (gasUrlInput.value.trim()) {
