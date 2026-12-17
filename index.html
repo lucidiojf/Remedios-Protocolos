@@ -1391,11 +1391,6 @@ const callBtn = document.createElement("button");
         actions.appendChild(callBtn);
         actions.appendChild(doneBtn);
         if (meetLink) actions.appendChild(meetLink);
-        header.appendChild(info);
-        header.appendChild(actions);
-        card.appendChild(header);
-
-        agendaList.appendChild(card);
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
