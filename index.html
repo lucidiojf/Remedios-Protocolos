@@ -360,6 +360,149 @@
       color: var(--muted);
       margin-bottom: 4px;
     }
+
+    /* ESTILOS DO RECEITUÁRIO (2 VIAS) */
+    .rx-preview-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .rx-preview-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rx-sheet {
+      border: 2px solid #991b1b;
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 440px;
+      font-size: 12px;
+    }
+
+    .rx-header {
+      border-bottom: 1.5px solid #991b1b;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      color: #991b1b;
+    }
+
+    .rx-header h3 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .rx-header p {
+      margin: 2px 0 0;
+      font-size: 10px;
+      color: #1e293b;
+    }
+
+    .rx-via-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #991b1b;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .rx-patient {
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .rx-body {
+      flex: 1;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .rx-date {
+      text-align: right;
+      font-size: 10.5px;
+      margin-bottom: 10px;
+    }
+
+    .rx-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #991b1b;
+      padding-top: 8px;
+      font-size: 10.5px;
+    }
+
+    .rx-sign-line {
+      width: 55%;
+      border-top: 1px solid #000;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .rx-footer-boxes {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rx-box {
+      border: 1px solid #991b1b;
+      padding: 5px 6px;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .rx-box-title {
+      font-weight: 700;
+      color: #991b1b;
+      text-align: center;
+      border-bottom: 1px solid #991b1b;
+      margin: -5px -6px 4px;
+      padding: 2px 4px;
+      font-size: 8.5px;
+    }
+
+    /* REGRAS DE IMPRESSÃO */
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      #printArea {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8mm;
+        width: 100%;
+      }
+      .rx-sheet {
+        min-height: 185mm;
+        page-break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
@@ -382,6 +525,7 @@
     <button id="navPatientsBtn" type="button" class="nav-btn">Pacientes</button>
     <button id="navAgendaBtn" type="button" class="nav-btn">Agendamentos</button>
     <button id="navProntuarioBtn" type="button" class="nav-btn">Prontuário</button>
+    <button id="navRxBtn" type="button" class="nav-btn">Receituário</button>
   </nav>
 
   <div class="status-banner">
@@ -413,6 +557,7 @@
             <option value="orientacoes">Orientações ao paciente e retorno</option>
           </select>
           <button id="askAiBtn" type="button">Consultar IA</button>
+          <button id="sendToRxBtn" type="button" class="secondary">Gerar Receita</button>
           <button id="saveEvolucaoBtn" type="button" class="secondary">Salvar no Prontuário</button>
           <button id="clearChatBtn" type="button" class="secondary">Limpar</button>
         </div>
@@ -562,6 +707,47 @@
     </div>
   </section>
 
+  <!-- ABA 5: RECEITUÁRIO & IMPRESSÃO (2 VIAS) -->
+  <section id="viewRx" class="view-section" aria-label="Receituário e Impressão">
+    <div class="card">
+      <h2>Receituário &amp; Impressão (2 Vias em Paisagem)</h2>
+      <div class="form-grid">
+        <div>
+          <label for="rxModelSelect">Modelo de Receita</label>
+          <select id="rxModelSelect">
+            <option value="simples">Receituário Simples (PSF — 2 Vias)</option>
+            <option value="especial">Receituário de Controle Especial (2 Vias)</option>
+          </select>
+        </div>
+        <div>
+          <label for="rxDateInput">Data/Hora</label>
+          <input id="rxDateInput" type="text" />
+        </div>
+        <div>
+          <label for="rxPatientInput">Paciente</label>
+          <input id="rxPatientInput" type="text" placeholder="Nome do paciente" />
+        </div>
+        <div>
+          <label for="rxAddressInput">Endereço</label>
+          <input id="rxAddressInput" type="text" placeholder="Ex.: FG" />
+        </div>
+        <div class="form-full">
+          <label for="rxTextInput">Prescrição (edite livremente antes de imprimir)</label>
+          <textarea id="rxTextInput" rows="6" placeholder="Ex.:&#10;FLUOXETINA 20MG&#10;Uso: 01 comprimido VO 1x ao dia&#10;&#10;GARDENAL 100MG&#10;Uso: 01 comprimido VO à noite"></textarea>
+        </div>
+        <div class="form-full controls-row">
+          <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
+          <button id="rxClearBtn" type="button" class="secondary">Limpar Campos</button>
+        </div>
+      </div>
+
+      <div id="rxPreviewWrap" class="rx-preview-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ÁREA EXCLUSIVA PARA IMPRESSÃO -->
+  <div id="printArea"></div>
+
   <script>
     const MODEL_NAME = "gemini-3.5-flash-lite";
     const LS_GAS_URL = "telemed_gas_exec_url_v1";
@@ -588,13 +774,15 @@
       ai: document.getElementById("navAiBtn"),
       patients: document.getElementById("navPatientsBtn"),
       agenda: document.getElementById("navAgendaBtn"),
-      prontuario: document.getElementById("navProntuarioBtn")
+      prontuario: document.getElementById("navProntuarioBtn"),
+      rx: document.getElementById("navRxBtn")
     };
     const views = {
       ai: document.getElementById("viewAi"),
       patients: document.getElementById("viewPatients"),
       agenda: document.getElementById("viewAgenda"),
-      prontuario: document.getElementById("viewProntuario")
+      prontuario: document.getElementById("viewProntuario"),
+      rx: document.getElementById("viewRx")
     };
 
     const activePatientBanner = document.getElementById("activePatientBanner");
@@ -603,6 +791,7 @@
     const promptInput = document.getElementById("promptInput");
     const modeSelect = document.getElementById("modeSelect");
     const askAiBtn = document.getElementById("askAiBtn");
+    const sendToRxBtn = document.getElementById("sendToRxBtn");
     const saveEvolucaoBtn = document.getElementById("saveEvolucaoBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
 
@@ -647,6 +836,16 @@
     const prontuarioMeta = document.getElementById("prontuarioMeta");
     const prontuarioList = document.getElementById("prontuarioList");
 
+    const rxModelSelect = document.getElementById("rxModelSelect");
+    const rxDateInput = document.getElementById("rxDateInput");
+    const rxPatientInput = document.getElementById("rxPatientInput");
+    const rxAddressInput = document.getElementById("rxAddressInput");
+    const rxTextInput = document.getElementById("rxTextInput");
+    const rxPrintBtn = document.getElementById("rxPrintBtn");
+    const rxClearBtn = document.getElementById("rxClearBtn");
+    const rxPreviewWrap = document.getElementById("rxPreviewWrap");
+    const printArea = document.getElementById("printArea");
+
     function norm(str) {
       return String(str || "")
         .normalize("NFD")
@@ -654,6 +853,19 @@
         .toLowerCase()
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      return d.toLocaleString("pt-BR");
     }
 
     function setStatus(msg, isError = false) {
@@ -666,6 +878,89 @@
         views[k].classList.toggle("active", k === viewKey);
         navButtons[k].classList.toggle("active", k === viewKey);
       });
+      if (viewKey === "rx") renderRxPreview();
+    }
+
+    function buildRxCardHtml(model, viaLabel) {
+      const paciente = escapeHtml(rxPatientInput.value.trim() || "____________________________");
+      const endereco = escapeHtml(rxAddressInput.value.trim() || "FG");
+      const dataStr = escapeHtml(rxDateInput.value.trim() || nowFormatted());
+      const corpo = escapeHtml(rxTextInput.value.trim() || "Prescrição em branco...");
+
+      if (model === "especial") {
+        return `
+          <div class="rx-sheet">
+            <div>
+              <div class="rx-via-tag">${escapeHtml(viaLabel)}</div>
+              <div class="rx-header">
+                <h3>RECEITUÁRIO DE CONTROLE ESPECIAL</h3>
+                <p><strong>IDENTIFICAÇÃO DO EMITENTE</strong> — Secretaria Municipal de Saúde</p>
+                <p>Hospital Maternidade Severina Carlos de Andrade • CNPJ (MF) 08.349.052/0001-80</p>
+                <p>Rua José Carlos, 58 - Centro - Frutuoso Gomes/RN</p>
+              </div>
+              <div class="rx-patient">
+                <div><strong>Paciente:</strong> ${paciente}</div>
+                <div><strong>Endereço:</strong> ${endereco}</div>
+              </div>
+              <div class="rx-body"><strong>Prescrição:</strong>\n${corpo}</div>
+            </div>
+            <div>
+              <div class="rx-date">Data: ${dataStr}</div>
+              <div class="rx-footer-boxes">
+                <div class="rx-box">
+                  <div class="rx-box-title">IDENTIFICAÇÃO DO COMPRADOR</div>
+                  Nome: ___________________________<br>
+                  Ident.: ____________ Órg. Exp.: ____<br>
+                  End.: ___________________________<br>
+                  Cidade: ______________ UF: ______<br>
+                  Telefone: _______________________
+                </div>
+                <div class="rx-box">
+                  <div class="rx-box-title">IDENTIFICAÇÃO DO FORNECEDOR</div>
+                  <div style="margin-top:26px; display:flex; justify-content:space-between; text-align:center;">
+                    <span style="border-top:1px solid #000; width:56%;">Assinatura do Farmacêutico</span>
+                    <span style="border-top:1px solid #000; width:38%;">Data ___/___/___</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rx-sheet">
+          <div>
+            <div class="rx-header">
+              <h3>Prefeitura Municipal de Frutuoso Gomes</h3>
+              <p>Secretaria Municipal de Saúde</p>
+              <p>UNIDADE DE SAÚDE DA FAMÍLIA - PSF - FRUTUOSO GOMES/RN</p>
+              <p>Rua José Carlos, 84 - Centro - Frutuoso Gomes/RN • Fone: (84) 3394-0153</p>
+              <h3 style="margin-top:6px;">RECEITUÁRIO</h3>
+            </div>
+            <div class="rx-patient">
+              <div><strong>Paciente:</strong> ${paciente}</div>
+              <div><strong>Endereço:</strong> ${endereco}</div>
+            </div>
+            <div class="rx-body">${corpo}</div>
+          </div>
+          <div>
+            <div class="rx-sign">
+              <span>Data: ${dataStr}</span>
+              <span class="rx-sign-line">Assinatura</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRxPreview() {
+      const model = rxModelSelect.value;
+      const html = model === "especial"
+        ? buildRxCardHtml("especial", "1ª Via (Branca) - Farmácia") + buildRxCardHtml("especial", "2ª Via (Azul) - Paciente")
+        : buildRxCardHtml("simples", "1ª Via") + buildRxCardHtml("simples", "2ª Via");
+      rxPreviewWrap.innerHTML = html;
+      printArea.innerHTML = html;
     }
 
     function getUniqueProtocols(list) {
@@ -715,6 +1010,7 @@
     function startAtendimento(patient) {
       activePatient = patient;
       updateActivePatientUI();
+      rxPatientInput.value = patient.nome || "";
       const resumoPac = [
         `PACIENTE: ${patient.nome}`,
         patient.nascimento ? `Nascimento: ${patient.nascimento}` : "",
@@ -1401,6 +1697,40 @@
     navButtons.patients.addEventListener("click", () => switchMainView("patients"));
     navButtons.agenda.addEventListener("click", () => switchMainView("agenda"));
     navButtons.prontuario.addEventListener("click", () => switchMainView("prontuario"));
+    navButtons.rx.addEventListener("click", () => switchMainView("rx"));
+
+    sendToRxBtn.addEventListener("click", () => {
+      if (activePatient && activePatient.nome) {
+        rxPatientInput.value = activePatient.nome;
+      }
+      if (!rxDateInput.value.trim()) {
+        rxDateInput.value = nowFormatted();
+      }
+      if (lastAiReply) {
+        rxTextInput.value = lastAiReply;
+      } else if (promptInput.value.trim()) {
+        rxTextInput.value = promptInput.value.trim();
+      }
+      switchMainView("rx");
+    });
+
+    [rxModelSelect, rxDateInput, rxPatientInput, rxAddressInput, rxTextInput].forEach((el) => {
+      el.addEventListener("input", renderRxPreview);
+      el.addEventListener("change", renderRxPreview);
+    });
+
+    rxPrintBtn.addEventListener("click", () => {
+      renderRxPreview();
+      window.print();
+    });
+
+    rxClearBtn.addEventListener("click", () => {
+      rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
+      rxAddressInput.value = "";
+      rxTextInput.value = "";
+      rxDateInput.value = nowFormatted();
+      renderRxPreview();
+    });
 
     saveLoadBtn.addEventListener("click", () => {
       const url = gasUrlInput.value.trim();
@@ -1445,9 +1775,11 @@
 
     gasUrlInput.value = localStorage.getItem(LS_GAS_URL) || "";
     geminiKeyInput.value = localStorage.getItem(LS_GEMINI_KEY) || "";
+    rxDateInput.value = nowFormatted();
     updateStats();
     updateActivePatientUI();
     renderCurrentTab();
+    renderRxPreview();
 
     if (gasUrlInput.value.trim()) {
       loadDatabase();
