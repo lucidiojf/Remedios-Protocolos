@@ -350,6 +350,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .insert-btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .form-grid {
@@ -524,7 +534,7 @@
 
   <section class="config-bar" aria-label="Configurações de conexão">
     <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" autocomplete="off" />
-    <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza...)" autocomplete="off" />
+    <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza... / AQ...)" autocomplete="off" />
     <button id="saveLoadBtn" type="button">Salvar &amp; Carregar</button>
     <button id="syncConsultorioBtn" type="button" class="secondary">Sincronizar Agenda/Pacientes</button>
   </section>
@@ -771,6 +781,8 @@
     const MODEL_NAME = "gemini-3.5-flash-lite";
     const LS_GAS_URL = "telemed_gas_exec_url_v1";
     const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
+    const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6KUfWxKKmEw64RhsIz4kZDGm6s9ujQ4cE_B196l82V76g";
 
     let medsData = [];
     let protocolsData = [];
@@ -1381,7 +1393,7 @@
           await loadConsultorio();
         });
 
-       const meetUrl = String(a.link_meet || "").trim();
+        const meetUrl = String(a.link_meet || "").trim();
         let meetLink = null;
         if (meetUrl) {
           meetLink = document.createElement("a");
@@ -1410,6 +1422,8 @@
         card.appendChild(header);
 
         agendaList.appendChild(card);
+      });
+    }
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
@@ -1813,8 +1827,13 @@
       chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
     });
 
-    gasUrlInput.value = localStorage.getItem(LS_GAS_URL) || "";
-    geminiKeyInput.value = localStorage.getItem(LS_GEMINI_KEY) || "";
+    const savedGasUrl = localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
+    const savedGeminiKey = localStorage.getItem(LS_GEMINI_KEY) || DEFAULT_GEMINI_KEY;
+    if (!localStorage.getItem(LS_GAS_URL)) localStorage.setItem(LS_GAS_URL, DEFAULT_GAS_URL);
+    if (!localStorage.getItem(LS_GEMINI_KEY)) localStorage.setItem(LS_GEMINI_KEY, DEFAULT_GEMINI_KEY);
+
+    gasUrlInput.value = savedGasUrl;
+    geminiKeyInput.value = savedGeminiKey;
     rxDateInput.value = nowFormatted();
     updateStats();
     updateActivePatientUI();
