@@ -1381,7 +1381,7 @@
           await loadConsultorio();
         });
 
-        const meetUrl = String(a.link_meet || "").trim();
+       const meetUrl = String(a.link_meet || "").trim();
         let meetLink = null;
         if (meetUrl) {
           meetLink = document.createElement("a");
@@ -1390,6 +1390,16 @@
           meetLink.rel = "noopener noreferrer";
           meetLink.className = "insert-btn";
           meetLink.textContent = "Google Meet";
+          meetLink.addEventListener("click", (e) => {
+            if (isTelegramMiniApp && tg) {
+              e.preventDefault();
+              if (typeof tg.openLink === "function") {
+                tg.openLink(meetUrl, { try_instant_view: false });
+              } else {
+                window.open(meetUrl, "_blank", "noopener,noreferrer");
+              }
+            }
+          });
         }
 
         actions.appendChild(callBtn);
@@ -1400,8 +1410,6 @@
         card.appendChild(header);
 
         agendaList.appendChild(card);
-      });
-    }
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
