@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Telemedicina — IA Clínica + Consultório</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    body.tg-miniapp {
+      padding-bottom: 28px;
+    }
+
+    header.topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .stats-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .top-link-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .top-link-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .main-nav {
+      max-width: 1360px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    button {
+      border: none;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #ffffff;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .status-banner {
+      max-width: 1360px;
+      margin: 10px auto 0;
+      padding: 0 16px;
+    }
+
+    .status-box {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-box.error {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .view-section {
+      max-width: 1360px;
+      margin: 12px auto 28px;
+      padding: 0 16px;
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .form-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .patient-chip {
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      color: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-log {
+      min-height: 220px;
+      max-height: 430px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+
+    .msg.user {
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+    }
+
+    .msg.ai {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .dermato-box {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .dermato-preview {
+      max-height: 160px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: none;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .controls-row > select {
+      flex: 1 1 190px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .list-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+
+    .items-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-body {
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-top: 6px;
+      white-space: pre-wrap;
+      max-height: 140px;
+      overflow-y: auto;
+      background: var(--bg);
+      padding: 7px 9px;
+      border-radius: 6px;
+    }
+
+    .insert-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .insert-btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .rx-preview-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .rx-preview-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rx-sheet {
+      border: 2px solid #991b1b;
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 440px;
+      font-size: 12px;
+    }
+
+    .rx-header {
+      border-bottom: 1.5px solid #991b1b;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      color: #991b1b;
+    }
+
+    .rx-header h3 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .rx-header p {
+      margin: 2px 0 0;
+      font-size: 10px;
+      color: #1e293b;
+    }
+
+    .rx-via-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #991b1b;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .rx-patient {
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .rx-body {
+      flex: 1;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .rx-date {
+      text-align: right;
+      font-size: 10.5px;
+      margin-bottom: 10px;
+    }
+
+    .rx-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #991b1b;
+      padding-top: 8px;
+      font-size: 10.5px;
+    }
+
+    .rx-sign-line {
+      width: 55%;
+      border-top: 1px solid #000;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .rx-footer-boxes {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rx-box {
+      border: 1px solid #991b1b;
+      padding: 5px 6px;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .rx-box-title {
+      font-weight: 700;
+      color: #991b1b;
+      text-align: center;
+      border-bottom: 1px solid #991b1b;
+      margin: -5px -6px 4px;
+      padding: 2px 4px;
+      font-size: 8.5px;
+    }
+
+    .modal-camera {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-camera.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      max-height: 360px;
+    }
+
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 6mm;
+      }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      #printArea {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8mm;
+        width: 100%;
+      }
+      .rx-sheet {
+        min-height: 185mm;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">Telemedicina — IA Clínica + Consultório</h1>
+      <div class="topbar-right">
+        <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas • 0 pacientes</span>
+        <button id="syncAllBtn" type="button" class="top-link-btn">Sincronizar</button>
+        <button id="openDermatoTgBtn" type="button" class="top-link-btn">Dermato TG</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Módulos do aplicativo">
+    <button id="navAiBtn" type="button" class="nav-btn active">IA Clínica</button>
+    <button id="navPatientsBtn" type="button" class="nav-btn">Pacientes</button>
+    <button id="navAgendaBtn" type="button" class="nav-btn">Agendamentos</button>
+    <button id="navProntuarioBtn" type="button" class="nav-btn">Prontuário</button>
+    <button id="navRxBtn" type="button" class="nav-btn">Receituário</button>
+  </nav>
+
+  <div class="status-banner">
+    <div id="statusBox" class="status-box">Iniciando conexão com a planilha...</div>
+  </div>
+
+  <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Assistente de IA Clínica + Dermato</h2>
+
+        <div class="patient-chip">
+          <span id="activePatientBanner">Paciente ativo: Nenhum selecionado</span>
+          <button id="clearActivePatientBtn" type="button" class="secondary insert-btn">Limpar paciente</button>
+        </div>
+
+        <div id="chatLog" class="chat-log">
+          <div class="msg ai">Pronto. Descreva o caso clínico, insira um item da base ou envie uma <strong>foto dermatológica</strong> para obter as hipóteses cruzadas com o Manual de Dermato.</div>
+        </div>
+
+        <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / lesão pruriginosa há 5 dias..."></textarea>
+
+        <div class="dermato-box">
+          <label for="dermatoPhotoInput">Foto dermatológica (1 ou mais imagens para hipóteses)</label>
+          <div class="controls-row" style="margin-top:0;">
+            <button id="openCamBtn" type="button" class="secondary insert-btn">Câmera</button>
+            <input id="cameraNativeInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+            <input id="dermatoPhotoInput" type="file" accept="image/*" multiple style="flex:1 1 200px;" />
+            <button id="askDermatoBtn" type="button">Analisar Foto (Dermato)</button>
+            <button id="clearPhotoBtn" type="button" class="secondary insert-btn" style="display:none;">Limpar foto</button>
+          </div>
+          <img id="dermatoPreviewImg" class="dermato-preview" alt="Prévia da foto dermatológica" />
+        </div>
+
+        <div class="controls-row">
+          <select id="modeSelect">
+            <option value="soap">Estruturar caso em SOAP + Red Flags</option>
+            <option value="hipoteses">Hipóteses diagnósticas e exames</option>
+            <option value="conduta">Conduta e prescrição orientativa</option>
+            <option value="orientacoes">Orientações ao paciente e retorno</option>
+          </select>
+          <button id="askAiBtn" type="button">Consultar IA</button>
+          <button id="sendToRxBtn" type="button" class="secondary">Gerar Receita</button>
+          <button id="saveEvolucaoBtn" type="button" class="secondary">Salvar no Prontuário</button>
+          <button id="clearChatBtn" type="button" class="secondary">Limpar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button id="tabProtocolsBtn" type="button" class="tab-btn active">Protocolos &amp; Fórmulas</button>
+          <button id="tabMedsBtn" type="button" class="tab-btn">Medicamentos</button>
+        </div>
+
+        <input id="searchInput" type="search" placeholder="Buscar por título, sintoma, princípio ou categoria..." />
+        <div id="listMeta" class="list-meta">Exibindo 0 itens</div>
+        <div id="itemsList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewPatients" class="view-section" aria-label="Pacientes">
+    <div class="grid-2">
+      <div class="card">
+        <h2 id="patientFormTitle">Cadastrar / Editar Paciente</h2>
+        <form id="patientForm" class="form-grid">
+          <input id="pacIdInput" type="hidden" />
+          <div class="form-full">
+            <label for="pacNomeInput">Nome completo *</label>
+            <input id="pacNomeInput" type="text" required placeholder="Nome do paciente" />
+          </div>
+          <div>
+            <label for="pacCpfInput">CPF / Cartão</label>
+            <input id="pacCpfInput" type="text" placeholder="000.000.000-00" />
+          </div>
+          <div>
+            <label for="pacTelInput">Telefone / WhatsApp</label>
+            <input id="pacTelInput" type="tel" placeholder="(84) 99999-9999" />
+          </div>
+          <div>
+            <label for="pacNascInput">Data de nascimento</label>
+            <input id="pacNascInput" type="date" />
+          </div>
+          <div>
+            <label for="pacAlergiasInput">Alergias</label>
+            <input id="pacAlergiasInput" type="text" placeholder="Ex.: Dipirona, Penicilina, NKDA" />
+          </div>
+          <div class="form-full">
+            <label for="pacComorbInput">Comorbidades / Medicações em uso</label>
+            <input id="pacComorbInput" type="text" placeholder="Ex.: HAS, DM2, Losartana 50mg..." />
+          </div>
+          <div class="form-full">
+            <label for="pacObsInput">Observações clínicas</label>
+            <textarea id="pacObsInput" rows="2" placeholder="Histórico relevante, observações..."></textarea>
+          </div>
+          <div class="form-full controls-row">
+            <button type="submit" id="savePatientBtn">Salvar Paciente</button>
+            <button type="button" id="resetPatientBtn" class="secondary">Novo / Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Pacientes Cadastrados</h2>
+        <input id="patientSearchInput" type="search" placeholder="Buscar paciente por nome, CPF ou alergia..." />
+        <div id="patientsMeta" class="list-meta">0 pacientes</div>
+        <div id="patientsList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewAgenda" class="view-section" aria-label="Agendamentos">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Novo / Editar Agendamento</h2>
+        <form id="agendaForm" class="form-grid">
+          <input id="agIdInput" type="hidden" />
+          <div class="form-full">
+            <label for="agPacienteSelect">Paciente cadastrado</label>
+            <select id="agPacienteSelect">
+              <option value="">-- Selecione ou digite abaixo --</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label for="agPacienteNomeInput">Nome do paciente *</label>
+            <input id="agPacienteNomeInput" type="text" required placeholder="Nome do paciente" />
+          </div>
+          <div>
+            <label for="agDataInput">Data *</label>
+            <input id="agDataInput" type="date" required />
+          </div>
+          <div>
+            <label for="agHoraInput">Hora *</label>
+            <input id="agHoraInput" type="time" required />
+          </div>
+          <div>
+            <label for="agTipoInput">Tipo de atendimento</label>
+            <select id="agTipoInput">
+              <option value="Telemedicina">Telemedicina</option>
+              <option value="Consulta">Consulta</option>
+              <option value="Retorno">Retorno</option>
+            </select>
+          </div>
+          <div>
+            <label for="agStatusInput">Status</label>
+            <select id="agStatusInput">
+              <option value="Agendado">Agendado</option>
+              <option value="Em atendimento">Em atendimento</option>
+              <option value="Concluído">Concluído</option>
+              <option value="Faltou">Faltou</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label for="agMotivoInput">Queixa / Motivo</label>
+            <input id="agMotivoInput" type="text" placeholder="Ex.: Revisão de exames, dor torácica..." />
+          </div>
+          <div class="form-full controls-row">
+            <button type="submit" id="saveAgendaBtn">Salvar Agendamento</button>
+            <button type="button" id="resetAgendaBtn" class="secondary">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Agenda</h2>
+        <div class="controls-row" style="margin-bottom:8px;">
+          <input id="agendaFilterDateInput" type="date" />
+          <button id="clearAgendaDateBtn" type="button" class="secondary insert-btn">Todas as datas</button>
+        </div>
+        <div id="agendaMeta" class="list-meta">0 agendamentos</div>
+        <div id="agendaList" class="items-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewProntuario" class="view-section" aria-label="Prontuário">
+    <div class="card">
+      <h2>Histórico Clínico / Prontuário</h2>
+      <div class="controls-row" style="margin-bottom:10px;">
+        <select id="prontuarioFilterPatientSelect">
+          <option value="">Todos os pacientes</option>
+        </select>
+        <input id="prontuarioSearchInput" type="search" placeholder="Filtrar evoluções por palavra-chave..." style="flex:1 1 220px;" />
+      </div>
+      <div id="prontuarioMeta" class="list-meta">0 registros</div>
+      <div id="prontuarioList" class="items-list"></div>
+    </div>
+  </section>
+
+  <section id="viewRx" class="view-section" aria-label="Receituário e Impressão">
+    <div class="card">
+      <h2>Receituário &amp; Impressão (2 Vias em Paisagem)</h2>
+      <div class="form-grid">
+        <div>
+          <label for="rxModelSelect">Modelo de Receita</label>
+          <select id="rxModelSelect">
+            <option value="simples">Receituário Simples (PSF — 2 Vias)</option>
+            <option value="especial">Receituário de Controle Especial (2 Vias)</option>
+          </select>
+        </div>
+        <div>
+          <label for="rxDateInput">Data/Hora</label>
+          <input id="rxDateInput" type="text" />
+        </div>
+        <div>
+          <label for="rxPatientInput">Paciente</label>
+          <input id="rxPatientInput" type="text" placeholder="Nome do paciente" />
+        </div>
+        <div>
+          <label for="rxAddressInput">Endereço</label>
+          <input id="rxAddressInput" type="text" placeholder="Ex.: FG" />
+        </div>
+        <div class="form-full">
+          <label for="rxTextInput">Prescrição (edite livremente antes de imprimir)</label>
+          <textarea id="rxTextInput" rows="6" placeholder="Ex.:&#10;FLUOXETINA 20MG&#10;Uso: 01 comprimido VO 1x ao dia&#10;&#10;GARDENAL 100MG&#10;Uso: 01 comprimido VO à noite"></textarea>
+        </div>
+        <div class="form-full controls-row">
+          <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
+          <button id="rxClearBtn" type="button" class="secondary">Limpar Campos</button>
+        </div>
+      </div>
+
+      <div id="rxPreviewWrap" class="rx-preview-wrap"></div>
+    </div>
+  </section>
+
+  <div id="camModal" class="modal-camera" role="dialog" aria-label="Câmera dermatológica">
+    <div class="modal-box">
+      <video id="camVideo" autoplay playsinline></video>
+      <canvas id="camCanvas" style="display:none;"></canvas>
+      <div class="controls-row">
+        <button id="snapBtn" type="button">Capturar Foto</button>
+        <button id="closeCamBtn" type="button" class="secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isTelegramMiniApp = Boolean(tg && tg.initDataUnsafe && (tg.initDataUnsafe.user || tg.initData));
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (isTelegramMiniApp) {
+        document.body.classList.add("tg-miniapp");
+      }
+    }
+
+    // Endpoints e chave embutidos diretamente no código (sem inputs visíveis na tela)
+    const MODEL_NAME = "gemini-3.5-flash-lite";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
+    const DEFAULT_DERMATO_GAS_URL = "https://script.google.com/macros/s/AKfycbyeQ5-gq9TFWbqJm8p8jY6BxqbvRxTw2nRyRPKf80wmu3X6TSNec4CvDB8aIfoKPj_9/exec";
+    const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
+    const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
+
+    function getGasUrl() {
+      return DEFAULT_GAS_URL;
+    }
+
+    function getDermatoGasUrl() {
+      return DEFAULT_DERMATO_GAS_URL;
+    }
+
+    function getGeminiKey() {
+      return DEFAULT_GEMINI_KEY;
+    }
+
+    let medsData = [];
+    let protocolsData = [];
+    let patientsData = [];
+    let agendaData = [];
+    let prontuarioData = [];
+    let activeTab = "protocols";
+    let activePatient = null;
+    let lastAiReply = "";
+    let lastUserPrompt = "";
+    let dermatoPhotos = [];
+    let camStream = null;
+
+    const openDermatoTgBtn = document.getElementById("openDermatoTgBtn");
+    const syncAllBtn = document.getElementById("syncAllBtn");
+    const statusBox = document.getElementById("statusBox");
+    const statsPill = document.getElementById("statsPill");
+
+    const navButtons = {
+      ai: document.getElementById("navAiBtn"),
+      patients: document.getElementById("navPatientsBtn"),
+      agenda: document.getElementById("navAgendaBtn"),
+      prontuario: document.getElementById("navProntuarioBtn"),
+      rx: document.getElementById("navRxBtn")
+    };
+    const views = {
+      ai: document.getElementById("viewAi"),
+      patients: document.getElementById("viewPatients"),
+      agenda: document.getElementById("viewAgenda"),
+      prontuario: document.getElementById("viewProntuario"),
+      rx: document.getElementById("viewRx")
+    };
+
+    const activePatientBanner = document.getElementById("activePatientBanner");
+    const clearActivePatientBtn = document.getElementById("clearActivePatientBtn");
+    const chatLog = document.getElementById("chatLog");
+    const promptInput = document.getElementById("promptInput");
+    const openCamBtn = document.getElementById("openCamBtn");
+    const cameraNativeInput = document.getElementById("cameraNativeInput");
+    const dermatoPhotoInput = document.getElementById("dermatoPhotoInput");
+    const askDermatoBtn = document.getElementById("askDermatoBtn");
+    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+    const dermatoPreviewImg = document.getElementById("dermatoPreviewImg");
+    const modeSelect = document.getElementById("modeSelect");
+    const askAiBtn = document.getElementById("askAiBtn");
+    const sendToRxBtn = document.getElementById("sendToRxBtn");
+    const saveEvolucaoBtn = document.getElementById("saveEvolucaoBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+
+    const camModal = document.getElementById("camModal");
+    const camVideo = document.getElementById("camVideo");
+    const camCanvas = document.getElementById("camCanvas");
+    const snapBtn = document.getElementById("snapBtn");
+    const closeCamBtn = document.getElementById("closeCamBtn");
+
+    const tabProtocolsBtn = document.getElementById("tabProtocolsBtn");
+    const tabMedsBtn = document.getElementById("tabMedsBtn");
+    const searchInput = document.getElementById("searchInput");
+    const listMeta = document.getElementById("listMeta");
+    const itemsList = document.getElementById("itemsList");
+
+    const patientForm = document.getElementById("patientForm");
+    const patientFormTitle = document.getElementById("patientFormTitle");
+    const pacIdInput = document.getElementById("pacIdInput");
+    const pacNomeInput = document.getElementById("pacNomeInput");
+    const pacCpfInput = document.getElementById("pacCpfInput");
+    const pacTelInput = document.getElementById("pacTelInput");
+    const pacNascInput = document.getElementById("pacNascInput");
+    const pacAlergiasInput = document.getElementById("pacAlergiasInput");
+    const pacComorbInput = document.getElementById("pacComorbInput");
+    const pacObsInput = document.getElementById("pacObsInput");
+    const resetPatientBtn = document.getElementById("resetPatientBtn");
+    const patientSearchInput = document.getElementById("patientSearchInput");
+    const patientsMeta = document.getElementById("patientsMeta");
+    const patientsList = document.getElementById("patientsList");
+
+    const agendaForm = document.getElementById("agendaForm");
+    const agIdInput = document.getElementById("agIdInput");
+    const agPacienteSelect = document.getElementById("agPacienteSelect");
+    const agPacienteNomeInput = document.getElementById("agPacienteNomeInput");
+    const agDataInput = document.getElementById("agDataInput");
+    const agHoraInput = document.getElementById("agHoraInput");
+    const agTipoInput = document.getElementById("agTipoInput");
+    const agStatusInput = document.getElementById("agStatusInput");
+    const agMotivoInput = document.getElementById("agMotivoInput");
+    const resetAgendaBtn = document.getElementById("resetAgendaBtn");
+    const agendaFilterDateInput = document.getElementById("agendaFilterDateInput");
+    const clearAgendaDateBtn = document.getElementById("clearAgendaDateBtn");
+    const agendaMeta = document.getElementById("agendaMeta");
+    const agendaList = document.getElementById("agendaList");
+
+    const prontuarioFilterPatientSelect = document.getElementById("prontuarioFilterPatientSelect");
+    const prontuarioSearchInput = document.getElementById("prontuarioSearchInput");
+    const prontuarioMeta = document.getElementById("prontuarioMeta");
+    const prontuarioList = document.getElementById("prontuarioList");
+
+    const rxModelSelect = document.getElementById("rxModelSelect");
+    const rxDateInput = document.getElementById("rxDateInput");
+    const rxPatientInput = document.getElementById("rxPatientInput");
+    const rxAddressInput = document.getElementById("rxAddressInput");
+    const rxTextInput = document.getElementById("rxTextInput");
+    const rxPrintBtn = document.getElementById("rxPrintBtn");
+    const rxClearBtn = document.getElementById("rxClearBtn");
+    const rxPreviewWrap = document.getElementById("rxPreviewWrap");
+    const printArea = document.getElementById("printArea");
+
+    function openExternalLink(url) {
+      if (isTelegramMiniApp && tg && typeof tg.openLink === "function") {
+        tg.openLink(url, { try_instant_view: false });
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function getDermatoAppUrl() {
+      const base = getDermatoGasUrl().trim();
+      if (!base) return DEFAULT_DERMATO_APP_URL;
+      return base.includes("view=app") ? base : `${base}${base.includes("?") ? "&" : "?"}view=app`;
+    }
+
+    function norm(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function htmlTagToText(str) {
+      return String(str || "")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|li)>/gi, "\n")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .trim();
+    }
+
+    function nowFormatted() {
+      return new Date().toLocaleString("pt-BR");
+    }
+
+    function setStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.classList.toggle("error", Boolean(isError));
+    }
+
+    function switchMainView(viewKey) {
+      Object.keys(views).forEach((k) => {
+        views[k].classList.toggle("active", k === viewKey);
+        navButtons[k].classList.toggle("active", k === viewKey);
+      });
+      if (viewKey === "rx") renderRxPreview();
+    }
+
+    function buildRxCardHtml(model, viaLabel) {
+      const paciente = escapeHtml(rxPatientInput.value.trim() || "____________________________");
+      const endereco = escapeHtml(rxAddressInput.value.trim() || "FG");
+      const dataStr = escapeHtml(rxDateInput.value.trim() || nowFormatted());
+      const corpo = escapeHtml(rxTextInput.value.trim() || "Prescrição em branco...");
+
+      if (model === "especial") {
+        return `
+          <div class="rx-sheet">
+            <div>
+              <div class="rx-via-tag">${escapeHtml(viaLabel)}</div>
+              <div class="rx-header">
+                <h3>RECEITUÁRIO DE CONTROLE ESPECIAL</h3>
+                <p><strong>IDENTIFICAÇÃO DO EMITENTE</strong> — Secretaria Municipal de Saúde</p>
+                <p>Hospital Maternidade Severina Carlos de Andrade • CNPJ (MF) 08.349.052/0001-80</p>
+                <p>Rua José Carlos, 58 - Centro - Frutuoso Gomes/RN</p>
+              </div>
+              <div class="rx-patient">
+                <div><strong>Paciente:</strong> ${paciente}</div>
+                <div><strong>Endereço:</strong> ${endereco}</div>
+              </div>
+              <div class="rx-body"><strong>Prescrição:</strong>\n${corpo}</div>
+            </div>
+            <div>
+              <div class="rx-date">Data: ${dataStr}</div>
+              <div class="rx-footer-boxes">
+                <div class="rx-box">
+                  <div class="rx-box-title">IDENTIFICAÇÃO DO COMPRADOR</div>
+                  Nome: ___________________________<br>
+                  Ident.: ____________ Órg. Exp.: ____<br>
+                  End.: ___________________________<br>
+                  Cidade: ______________ UF: ______<br>
+                  Telefone: _______________________
+                </div>
+                <div class="rx-box">
+                  <div class="rx-box-title">IDENTIFICAÇÃO DO FORNECEDOR</div>
+                  <div style="margin-top:26px; display:flex; justify-content:space-between; text-align:center;">
+                    <span style="border-top:1px solid #000; width:56%;">Assinatura do Farmacêutico</span>
+                    <span style="border-top:1px solid #000; width:38%;">Data ___/___/___</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rx-sheet">
+          <div>
+            <div class="rx-header">
+              <h3>Prefeitura Municipal de Frutuoso Gomes</h3>
+              <p>Secretaria Municipal de Saúde</p>
+              <p>UNIDADE DE SAÚDE DA FAMÍLIA - PSF - FRUTUOSO GOMES/RN</p>
+              <p>Rua José Carlos, 84 - Centro - Frutuoso Gomes/RN • Fone: (84) 3394-0153</p>
+              <h3 style="margin-top:6px;">RECEITUÁRIO</h3>
+            </div>
+            <div class="rx-patient">
+              <div><strong>Paciente:</strong> ${paciente}</div>
+              <div><strong>Endereço:</strong> ${endereco}</div>
+            </div>
+            <div class="rx-body">${corpo}</div>
+          </div>
+          <div>
+            <div class="rx-sign">
+              <span>Data: ${dataStr}</span>
+              <span class="rx-sign-line">Assinatura</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRxPreview() {
+      const model = rxModelSelect.value;
+      const html = model === "especial"
+        ? buildRxCardHtml("especial", "1ª Via (Branca) - Farmácia") + buildRxCardHtml("especial", "2ª Via (Azul) - Paciente")
+        : buildRxCardHtml("simples", "1ª Via") + buildRxCardHtml("simples", "2ª Via");
+      rxPreviewWrap.innerHTML = html;
+      printArea.innerHTML = html;
+    }
+
+    function getUniqueProtocols(list) {
+      const seen = new Set();
+      const unicos = [];
+      for (const p of (list || [])) {
+        if (!p || !p.titulo) continue;
+        const key = norm(p.titulo);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        unicos.push(p);
+      }
+      return unicos;
+    }
+
+    function getUniqueMeds(list) {
+      const seen = new Set();
+      const unicos = [];
+      for (const m of (list || [])) {
+        if (!m || !m.nome) continue;
+        const key = norm(`${m.nome}|${m.principio || ""}|${m.apres || ""}`);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        unicos.push(m);
+      }
+      return unicos;
+    }
+
+    function updateStats() {
+      const uMeds = getUniqueMeds(medsData).length;
+      const uProts = getUniqueProtocols(protocolsData).length;
+      statsPill.textContent = `${uMeds} medicamentos • ${uProts} protocolos/fórmulas • ${patientsData.length} pacientes`;
+    }
+
+    function updateActivePatientUI() {
+      if (!activePatient) {
+        activePatientBanner.textContent = "Paciente ativo: Nenhum selecionado";
+        return;
+      }
+      const extras = [
+        activePatient.alergias ? `Alergias: ${activePatient.alergias}` : "",
+        activePatient.comorbidades ? `Comorbidades: ${activePatient.comorbidades}` : ""
+      ].filter(Boolean).join(" | ");
+      activePatientBanner.textContent = `Paciente ativo: ${activePatient.nome}${extras ? " (" + extras + ")" : ""}`;
+    }
+
+    function startAtendimento(patient) {
+      activePatient = patient;
+      updateActivePatientUI();
+      rxPatientInput.value = patient.nome || "";
+      const resumoPac = [
+        `PACIENTE: ${patient.nome}`,
+        patient.nascimento ? `Nascimento: ${patient.nascimento}` : "",
+        patient.alergias ? `Alergias: ${patient.alergias}` : "",
+        patient.comorbidades ? `Comorbidades/Medicações: ${patient.comorbidades}` : "",
+        patient.observacoes ? `Observações: ${patient.observacoes}` : ""
+      ].filter(Boolean).join("\n");
+      insertIntoPrompt(resumoPac);
+      switchMainView("ai");
+      setStatus(`Atendimento iniciado para ${patient.nome}.`);
+    }
+
+    function appendChat(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function insertIntoPrompt(text) {
+      const current = promptInput.value.trim();
+      promptInput.value = current ? `${current}\n\n${text}` : text;
+      promptInput.focus();
+    }
+
+    function renderProtocols() {
+      const q = norm(searchInput.value);
+      const baseUnicos = getUniqueProtocols(protocolsData);
+      const filtrados = q
+        ? baseUnicos.filter((p) =>
+            norm(`${p.titulo || ""} ${p.redFlags || ""} ${p.conduta || ""}`).includes(q)
+          )
+        : baseUnicos;
+
+      const unicos = getUniqueProtocols(filtrados);
+      const shown = unicos.slice(0, 80);
+
+      listMeta.textContent = `Exibindo ${shown.length} de ${unicos.length} protocolos/fórmulas (sem duplicatas)`;
+      itemsList.innerHTML = "";
+
+      if (!shown.length) {
+        itemsList.innerHTML = `<div class="item-sub">Nenhum protocolo encontrado.</div>`;
+        return;
+      }
+
+      shown.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const titleWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "item-title";
+        titleEl.textContent = p.titulo || "Sem título";
+        titleWrap.appendChild(titleEl);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "insert-btn";
+        btn.textContent = "+ Inserir na IA";
+
+        const resumo = [
+          `PROTOCOLO: ${p.titulo || ""}`,
+          p.redFlags ? `RED FLAGS / ALERTA:\n${p.redFlags}` : "",
+          p.conduta ? `CONDUTA:\n${p.conduta}` : ""
+        ].filter(Boolean).join("\n\n");
+
+        btn.addEventListener("click", () => {
+          insertIntoPrompt(resumo);
+          switchMainView("ai");
+        });
+
+        header.appendChild(titleWrap);
+        header.appendChild(btn);
+        card.appendChild(header);
+
+        const previewText = [p.redFlags, p.conduta].filter(Boolean).join("\n\n");
+        if (previewText) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = previewText;
+          card.appendChild(body);
+        }
+
+        itemsList.appendChild(card);
+      });
+    }
+
+    function renderMeds() {
+      const q = norm(searchInput.value);
+      const baseUnicos = getUniqueMeds(medsData);
+      const filtrados = q
+        ? baseUnicos.filter((m) =>
+            norm(`${m.nome || ""} ${m.principio || ""} ${m.apres || ""} ${m.poso || ""} ${m.categoria || ""}`).includes(q)
+          )
+        : baseUnicos;
+
+      const unicos = getUniqueMeds(filtrados);
+      const shown = unicos.slice(0, 80);
+
+      listMeta.textContent = `Exibindo ${shown.length} de ${unicos.length} medicamentos (sem duplicatas)`;
+      itemsList.innerHTML = "";
+
+      if (!shown.length) {
+        itemsList.innerHTML = `<div class="item-sub">Nenhum medicamento encontrado.</div>`;
+        return;
+      }
+
+      shown.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const titleWrap = document.createElement("div");
+        const titleEl = document.createElement("div");
+        titleEl.className = "item-title";
+        titleEl.textContent = m.nome || "Sem nome";
+
+        const subEl = document.createElement("div");
+        subEl.className = "item-sub";
+        subEl.textContent = [m.principio, m.categoria].filter(Boolean).join(" • ");
+
+        titleWrap.appendChild(titleEl);
+        if (subEl.textContent) titleWrap.appendChild(subEl);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "insert-btn";
+        btn.textContent = "+ Inserir na IA";
+
+        const resumo = [
+          `MEDICAMENTO: ${m.nome || ""}`,
+          m.principio ? `Princípio: ${m.principio}` : "",
+          m.apres ? `Indicação / Apresentação: ${m.apres}` : "",
+          m.poso ? `Posologia / Orientações:\n${m.poso}` : ""
+        ].filter(Boolean).join("\n");
+
+        btn.addEventListener("click", () => {
+          insertIntoPrompt(resumo);
+          switchMainView("ai");
+        });
+
+        header.appendChild(titleWrap);
+        header.appendChild(btn);
+        card.appendChild(header);
+
+        const detalhe = [m.apres, m.poso].filter(Boolean).join("\n\n");
+        if (detalhe) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = detalhe;
+          card.appendChild(body);
+        }
+
+        itemsList.appendChild(card);
+      });
+    }
+
+    function renderCurrentTab() {
+      if (activeTab === "protocols") renderProtocols();
+      else renderMeds();
+    }
+
+    function populatePatientSelects() {
+      const optionsHtml = [`<option value="">-- Selecione um paciente --</option>`]
+        .concat(
+          patientsData.map((p) => `<option value="${String(p.id || "")}">${p.nome || "Sem nome"}</option>`)
+        );
+      agPacienteSelect.innerHTML = optionsHtml.join("");
+
+      const currentPront = prontuarioFilterPatientSelect.value;
+      const prontOptions = [`<option value="">Todos os pacientes</option>`]
+        .concat(
+          patientsData.map((p) => `<option value="${String(p.nome || "")}">${p.nome || "Sem nome"}</option>`)
+        );
+      prontuarioFilterPatientSelect.innerHTML = prontOptions.join("");
+      if (currentPront) prontuarioFilterPatientSelect.value = currentPront;
+    }
+
+    function renderPatients() {
+      const q = norm(patientSearchInput.value);
+      const list = q
+        ? patientsData.filter((p) =>
+            norm(`${p.nome || ""} ${p.cpf || ""} ${p.telefone || ""} ${p.alergias || ""} ${p.comorbidades || ""}`).includes(q)
+          )
+        : patientsData;
+
+      patientsMeta.textContent = `Exibindo ${list.length} de ${patientsData.length} pacientes`;
+      patientsList.innerHTML = "";
+
+      if (!list.length) {
+        patientsList.innerHTML = `<div class="item-sub">Nenhum paciente encontrado.</div>`;
+        return;
+      }
+
+      list.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = p.nome || "Sem nome";
+
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
+        sub.textContent = [
+          p.telefone ? `Tel: ${p.telefone}` : "",
+          p.cpf ? `CPF: ${p.cpf}` : "",
+          p.alergias ? `Alergias: ${p.alergias}` : ""
+        ].filter(Boolean).join(" • ");
+
+        info.appendChild(title);
+        if (sub.textContent) info.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "controls-row";
+        actions.style.marginTop = "0";
+
+        const atendBtn = document.createElement("button");
+        atendBtn.type = "button";
+        atendBtn.className = "insert-btn";
+        atendBtn.textContent = "Iniciar Atendimento";
+        atendBtn.addEventListener("click", () => startAtendimento(p));
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "secondary insert-btn";
+        editBtn.textContent = "Editar";
+        editBtn.addEventListener("click", () => {
+          pacIdInput.value = p.id || "";
+          pacNomeInput.value = p.nome || "";
+          pacCpfInput.value = p.cpf || "";
+          pacTelInput.value = p.telefone || "";
+          pacNascInput.value = p.nascimento || "";
+          pacAlergiasInput.value = p.alergias || "";
+          pacComorbInput.value = p.comorbidades || "";
+          pacObsInput.value = p.observacoes || "";
+          patientFormTitle.textContent = `Editando: ${p.nome || "Paciente"}`;
+        });
+
+        actions.appendChild(atendBtn);
+        actions.appendChild(editBtn);
+        header.appendChild(info);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        if (p.comorbidades || p.observacoes) {
+          const body = document.createElement("div");
+          body.className = "item-body";
+          body.textContent = [
+            p.comorbidades ? `Comorbidades: ${p.comorbidades}` : "",
+            p.observacoes ? `Obs.: ${p.observacoes}` : ""
+          ].filter(Boolean).join("\n");
+          card.appendChild(body);
+        }
+
+        patientsList.appendChild(card);
+      });
+    }
+
+    function renderAgenda() {
+      const dateFilter = agendaFilterDateInput.value;
+      const list = dateFilter
+        ? agendaData.filter((a) => String(a.data || "").slice(0, 10) === dateFilter)
+        : agendaData;
+
+      agendaMeta.textContent = `Exibindo ${list.length} de ${agendaData.length} agendamentos`;
+      agendaList.innerHTML = "";
+
+      if (!list.length) {
+        agendaList.innerHTML = `<div class="item-sub">Nenhum agendamento encontrado.</div>`;
+        return;
+      }
+
+      list.forEach((a) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = `${a.data || ""} ${a.hora || ""} — ${a.paciente_nome || "Paciente"}`;
+
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
+        sub.textContent = `${a.tipo || "Consulta"} • Status: ${a.status || "Agendado"}${a.motivo ? " • " + a.motivo : ""}`;
+
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "controls-row";
+        actions.style.marginTop = "0";
+
+        const callBtn = document.createElement("button");
+        callBtn.type = "button";
+        callBtn.className = "insert-btn";
+        callBtn.textContent = "Atender na IA";
+        callBtn.addEventListener("click", async () => {
+          const found = patientsData.find((p) => String(p.id) === String(a.paciente_id)) || {
+            id: a.paciente_id || "",
+            nome: a.paciente_nome || "Paciente"
+          };
+          if (a.motivo) insertIntoPrompt(`Motivo do agendamento: ${a.motivo}`);
+          startAtendimento(found);
+          try {
+            await postGas({
+              action: "upsert_agendamento",
+              id: a.id,
+              data: a.data,
+              hora: a.hora,
+              paciente_id: a.paciente_id,
+              paciente_nome: a.paciente_nome,
+              tipo: a.tipo,
+              status: "Em atendimento",
+              motivo: a.motivo,
+              link_meet: a.link_meet || ""
+            });
+            await loadConsultorio();
+          } catch (err) {
+            setStatus(`Erro ao atualizar status: ${err.message}`, true);
+          }
+        });
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "secondary insert-btn";
+        doneBtn.textContent = "Concluir";
+        doneBtn.addEventListener("click", async () => {
+          try {
+            await postGas({
+              action: "upsert_agendamento",
+              id: a.id,
+              data: a.data,
+              hora: a.hora,
+              paciente_id: a.paciente_id,
+              paciente_nome: a.paciente_nome,
+              tipo: a.tipo,
+              status: "Concluído",
+              motivo: a.motivo,
+              link_meet: a.link_meet || ""
+            });
+            await loadConsultorio();
+          } catch (err) {
+            setStatus(`Erro ao concluir agendamento: ${err.message}`, true);
+          }
+        });
+
+        const meetUrl = String(a.link_meet || "").trim();
+        let meetLink = null;
+        if (meetUrl) {
+          meetLink = document.createElement("a");
+          meetLink.href = meetUrl;
+          meetLink.target = "_blank";
+          meetLink.rel = "noopener noreferrer";
+          meetLink.className = "insert-btn";
+          meetLink.textContent = "Google Meet";
+          meetLink.addEventListener("click", (e) => {
+            if (isTelegramMiniApp && tg) {
+              e.preventDefault();
+              openExternalLink(meetUrl);
+            }
+          });
+        }
+
+        const phoneRaw = String(
+          a.telefone ||
+          (patientsData.find((p) => String(p.id) === String(a.paciente_id)) || {}).telefone ||
+          ""
+        ).replace(/\D/g, "");
+        const phoneBr = phoneRaw ? (phoneRaw.startsWith("55") ? phoneRaw : `55${phoneRaw}`) : "";
+        const zapUrl = String(a.link_whatsapp || "").trim() || (phoneBr ? `https://wa.me/${phoneBr}` : "");
+
+        let zapLink = null;
+        if (zapUrl) {
+          zapLink = document.createElement("a");
+          zapLink.href = zapUrl;
+          zapLink.target = "_blank";
+          zapLink.rel = "noopener noreferrer";
+          zapLink.className = "insert-btn secondary";
+          zapLink.textContent = "Vídeo WhatsApp";
+          zapLink.addEventListener("click", (e) => {
+            if (isTelegramMiniApp && tg) {
+              e.preventDefault();
+              openExternalLink(zapUrl);
+            }
+          });
+        }
+
+        actions.appendChild(callBtn);
+        actions.appendChild(doneBtn);
+        if (meetLink) actions.appendChild(meetLink);
+        if (zapLink) actions.appendChild(zapLink);
+        header.appendChild(info);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        agendaList.appendChild(card);
+      });
+    }
+
+    function renderProntuario() {
+      const pacFilter = norm(prontuarioFilterPatientSelect.value);
+      const q = norm(prontuarioSearchInput.value);
+
+      const list = prontuarioData.filter((ev) => {
+        const matchPac = !pacFilter || norm(ev.paciente_nome) === pacFilter;
+        const matchQ = !q || norm(`${ev.paciente_nome || ""} ${ev.queixa_soap || ""} ${ev.conduta_ia || ""}`).includes(q);
+        return matchPac && matchQ;
+      });
+
+      prontuarioMeta.textContent = `Exibindo ${list.length} de ${prontuarioData.length} evoluções`;
+      prontuarioList.innerHTML = "";
+
+      if (!list.length) {
+        prontuarioList.innerHTML = `<div class="item-sub">Nenhuma evolução registrada.</div>`;
+        return;
+      }
+
+      list.slice().reverse().forEach((ev) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = `${ev.paciente_nome || "Paciente"} — ${String(ev.data_hora || "").replace("T", " ").slice(0, 16)}`;
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        body.textContent = [
+          ev.queixa_soap ? `CASO / QUEIXA:\n${ev.queixa_soap}` : "",
+          ev.conduta_ia ? `CONDUTA / RESPOSTA IA:\n${ev.conduta_ia}` : ""
+        ].filter(Boolean).join("\n\n");
+
+        card.appendChild(title);
+        card.appendChild(body);
+        prontuarioList.appendChild(card);
+      });
+    }
+
+    async function postToEndpoint(url, payload) {
+      const rawUrl = String(url || "").trim();
+      if (!rawUrl) {
+        throw new Error("Endpoint não configurado.");
+      }
+      const resp = await fetch(rawUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Resposta não JSON do POST: ${text.slice(0, 120)}`);
+      }
+      if (json && json.ok === false) {
+        throw new Error(json.error || "Falha ao processar no Google Apps Script.");
+      }
+      return json;
+    }
+
+    async function postGas(payload) {
+      return postToEndpoint(getGasUrl(), payload);
+    }
+
+    async function loadConsultorio() {
+      const rawUrl = getGasUrl();
+      if (!rawUrl) return;
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      const resp = await fetch(`${rawUrl}${sep}action=consultorio_all&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const text = await resp.text();
+      const data = JSON.parse(text);
+      if (data && data.ok === false) {
+        throw new Error(data.error || "Erro ao carregar consultório.");
+      }
+      patientsData = Array.isArray(data.pacientes) ? data.pacientes : [];
+      agendaData = Array.isArray(data.agendamentos) ? data.agendamentos : [];
+      prontuarioData = Array.isArray(data.prontuario) ? data.prontuario : [];
+
+      updateStats();
+      populatePatientSelects();
+      renderPatients();
+      renderAgenda();
+      renderProntuario();
+    }
+
+    async function loadDatabase() {
+      const rawUrl = getGasUrl();
+      if (!rawUrl) {
+        setStatus("Endpoint principal não configurado.", true);
+        return;
+      }
+
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      const fetchUrl = `${rawUrl}${sep}action=all&t=${Date.now()}`;
+
+      setStatus("Carregando dados da planilha...");
+      syncAllBtn.disabled = true;
+
+      try {
+        const resp = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
+        const rawText = await resp.text();
+
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Resposta não é JSON válido: ${rawText.slice(0, 120)}`);
+        }
+
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Falha reportada pelo Google Apps Script.");
+        }
+
+        medsData = Array.isArray(data.meds) ? data.meds : [];
+        protocolsData = Array.isArray(data.protocols) ? data.protocols : [];
+
+        try {
+          await loadConsultorio();
+        } catch {
+          updateStats();
+        }
+
+        renderCurrentTab();
+
+        const uMeds = getUniqueMeds(medsData).length;
+        const uProts = getUniqueProtocols(protocolsData).length;
+        setStatus(`Planilha carregada: ${uMeds} medicamentos, ${uProts} protocolos/fórmulas e ${patientsData.length} pacientes.`);
+      } catch (err) {
+        setStatus(`Erro ao carregar planilha: ${err.message}`, true);
+      } finally {
+        syncAllBtn.disabled = false;
+      }
+    }
+
+    function readFilesAsBase64(fileList) {
+      const files = Array.from(fileList || []).slice(0, 5);
+      return Promise.all(
+        files.map((file) =>
+          new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = String(reader.result || "");
+              const base64 = dataUrl.split(",")[1] || "";
+              resolve({
+                mimeType: file.type || "image/jpeg",
+                base64,
+                dataUrl
+              });
+            };
+            reader.onerror = () => reject(new Error("Falha ao ler imagem."));
+            reader.readAsDataURL(file);
+          })
+        )
+      );
+    }
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      camModal.classList.remove("open");
+    }
+
+    openCamBtn.addEventListener("click", async () => {
+      if (dermatoPhotos.length >= 5) {
+        setStatus("Limite de 5 fotos por análise atingido.", true);
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          camVideo.srcObject = camStream;
+          camModal.classList.add("open");
+          return;
+        } catch {
+          // Fallback para câmera nativa no celular/tablet
+        }
+      }
+      cameraNativeInput.click();
+    });
+
+    snapBtn.addEventListener("click", () => {
+      if (!camVideo.videoWidth) return;
+      camCanvas.width = camVideo.videoWidth;
+      camCanvas.height = camVideo.videoHeight;
+      const ctx = camCanvas.getContext("2d");
+      ctx.drawImage(camVideo, 0, 0);
+      const dataUrl = camCanvas.toDataURL("image/jpeg", 0.85);
+      dermatoPhotos = dermatoPhotos.concat([{
+        mimeType: "image/jpeg",
+        base64: dataUrl.split(",")[1] || "",
+        dataUrl
+      }]).slice(0, 5);
+      dermatoPreviewImg.src = dataUrl;
+      dermatoPreviewImg.style.display = "block";
+      clearPhotoBtn.style.display = "inline-flex";
+      stopCamera();
+      setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) pronta(s).`);
+    });
+
+    closeCamBtn.addEventListener("click", stopCamera);
+
+    cameraNativeInput.addEventListener("change", async () => {
+      if (!cameraNativeInput.files || !cameraNativeInput.files.length) return;
+      try {
+        const novas = await readFilesAsBase64(cameraNativeInput.files);
+        dermatoPhotos = dermatoPhotos.concat(novas).slice(0, 5);
+        dermatoPreviewImg.src = dermatoPhotos[dermatoPhotos.length - 1].dataUrl;
+        dermatoPreviewImg.style.display = "block";
+        clearPhotoBtn.style.display = "inline-flex";
+        cameraNativeInput.value = "";
+        setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) pronta(s).`);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    });
+
+    dermatoPhotoInput.addEventListener("change", async () => {
+      if (!dermatoPhotoInput.files || !dermatoPhotoInput.files.length) return;
+      try {
+        dermatoPhotos = await readFilesAsBase64(dermatoPhotoInput.files);
+        if (dermatoPhotos.length > 0) {
+          dermatoPreviewImg.src = dermatoPhotos[0].dataUrl;
+          dermatoPreviewImg.style.display = "block";
+          clearPhotoBtn.style.display = "inline-flex";
+          setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) carregada(s).`);
+        }
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    });
+
+    clearPhotoBtn.addEventListener("click", () => {
+      dermatoPhotoInput.value = "";
+      cameraNativeInput.value = "";
+      dermatoPhotos = [];
+      dermatoPreviewImg.src = "";
+      dermatoPreviewImg.style.display = "none";
+      clearPhotoBtn.style.display = "none";
+    });
+
+    openDermatoTgBtn.addEventListener("click", () => {
+      openExternalLink(getDermatoAppUrl());
+    });
+
+    syncAllBtn.addEventListener("click", loadDatabase);
+
+    async function askDermato() {
+      const dermatoUrl = getDermatoGasUrl();
+      if (!dermatoUrl) {
+        setStatus("Endpoint do Dermato não configurado.", true);
+        return;
+      }
+      if (!dermatoPhotos.length) {
+        setStatus("Selecione ou tire pelo menos uma foto dermatológica antes de analisar.", true);
+        return;
+      }
+
+      const contexto = promptInput.value.trim() || (activePatient ? `Paciente: ${activePatient.nome}. Alergias: ${activePatient.alergias || "N/I"}.` : "Não informado.");
+
+      lastUserPrompt = `[DERMATO - ${dermatoPhotos.length} foto(s)] ${contexto}`;
+      appendChat("user", lastUserPrompt);
+      askDermatoBtn.disabled = true;
+      setStatus("Enviando foto para o Dermato_bot (Manual de Dermato)...");
+
+      try {
+        const res = await postToEndpoint(dermatoUrl, {
+          action: "dermato_analyze",
+          contexto,
+          fotos: dermatoPhotos.map((f) => ({ mimeType: f.mimeType, base64: f.base64 }))
+        });
+        const texto = htmlTagToText(res.resposta || "Sem resposta do Dermato_bot.");
+        lastAiReply = texto;
+        appendChat("ai", texto);
+        setStatus("Hipóteses dermatológicas recebidas.");
+      } catch (err) {
+        appendChat("ai", `Erro no Dermato_bot: ${err.message}`);
+        setStatus(`Erro no Dermato_bot: ${err.message}`, true);
+      } finally {
+        askDermatoBtn.disabled = false;
+      }
+    }
+
+    function buildSystemInstruction(mode) {
+      const base = "Você é um assistente clínico de apoio à decisão médica em português. Seja objetivo, claro, seguro e destaque sinais de alarme (red flags) sempre que aplicável. Não substitui o julgamento clínico presencial.";
+      if (mode === "soap") {
+        return `${base} Organize a resposta em S (Subjetivo), O (Objetivo), A (Avaliação) e P (Plano), destacando Red Flags no final.`;
+      }
+      if (mode === "hipoteses") {
+        return `${base} Liste as principais hipóteses diagnósticas (prováveis e graves a descartar) e os exames complementares iniciais indicados.`;
+      }
+      if (mode === "conduta") {
+        return `${base} Estruture a conduta clínica inicial, medidas gerais, esquemas/posologias de referência quando aplicáveis e critérios de encaminhamento/internação.`;
+      }
+      return `${base} Redija orientações claras para o paciente e sinais de retorno imediato à emergência.`;
+    }
+
+    async function askGemini() {
+      const apiKey = getGeminiKey();
+      const userPrompt = promptInput.value.trim();
+
+      if (!apiKey) {
+        setStatus("Chave da IA não configurada.", true);
+        return;
+      }
+      if (!userPrompt && !dermatoPhotos.length) {
+        setStatus("Digite um caso clínico ou anexe uma foto antes de consultar a IA.", true);
+        return;
+      }
+
+      const effectivePrompt = userPrompt || "Analise esta imagem clínica.";
+      lastUserPrompt = effectivePrompt;
+      appendChat("user", effectivePrompt);
+      promptInput.value = "";
+      askAiBtn.disabled = true;
+      setStatus(`Consultando ${MODEL_NAME}...`);
+
+      const parts = [{ text: effectivePrompt }];
+      dermatoPhotos.forEach((img) => {
+        if (img.base64) {
+          parts.push({
+            inlineData: {
+              mimeType: img.mimeType || "image/jpeg",
+              data: img.base64
+            }
+          });
+        }
+      });
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: buildSystemInstruction(modeSelect.value) }]
+            },
+            contents: [{ role: "user", parts }]
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
+        }
+
+        const replyText =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((part) => part.text || "")
+            .join("")
+            .trim() || "Sem resposta textual retornada pelo modelo.";
+
+        lastAiReply = replyText;
+        appendChat("ai", replyText);
+        setStatus(`Resposta gerada com ${MODEL_NAME}.`);
+      } catch (err) {
+        appendChat("ai", `Erro na consulta à IA: ${err.message}`);
+        setStatus(`Erro na consulta à IA: ${err.message}`, true);
+      } finally {
+        askAiBtn.disabled = false;
+      }
+    }
+
+    async function saveCurrentToProntuario() {
+      const queixa = lastUserPrompt || promptInput.value.trim();
+      const conduta = lastAiReply;
+      if (!queixa && !conduta) {
+        setStatus("Não há caso ou resposta da IA para salvar no prontuário.", true);
+        return;
+      }
+
+      saveEvolucaoBtn.disabled = true;
+      setStatus("Salvando evolução no prontuário...");
+      try {
+        await postGas({
+          action: "add_evolucao",
+          data_hora: new Date().toISOString(),
+          paciente_id: activePatient ? activePatient.id || "" : "",
+          paciente_nome: activePatient ? activePatient.nome || "Paciente avulso" : "Paciente avulso",
+          agendamento_id: "",
+          queixa_soap: queixa,
+          conduta_ia: conduta
+        });
+        await loadConsultorio();
+        setStatus("Evolução salva no Prontuário com sucesso.");
+      } catch (err) {
+        setStatus(`Erro ao salvar prontuário: ${err.message}`, true);
+      } finally {
+        saveEvolucaoBtn.disabled = false;
+      }
+    }
+
+    patientForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pacNomeInput.value.trim()) return;
+      try {
+        setStatus("Salvando paciente...");
+        await postGas({
+          action: "upsert_paciente",
+          id: pacIdInput.value.trim() || "",
+          nome: pacNomeInput.value.trim(),
+          cpf: pacCpfInput.value.trim(),
+          telefone: pacTelInput.value.trim(),
+          nascimento: pacNascInput.value.trim(),
+          alergias: pacAlergiasInput.value.trim(),
+          comorbidades: pacComorbInput.value.trim(),
+          observacoes: pacObsInput.value.trim()
+        });
+        patientForm.reset();
+        pacIdInput.value = "";
+        patientFormTitle.textContent = "Cadastrar / Editar Paciente";
+        await loadConsultorio();
+        setStatus("Paciente salvo na planilha.");
+      } catch (err) {
+        setStatus(`Erro ao salvar paciente: ${err.message}`, true);
+      }
+    });
+
+    resetPatientBtn.addEventListener("click", () => {
+      patientForm.reset();
+      pacIdInput.value = "";
+      patientFormTitle.textContent = "Cadastrar / Editar Paciente";
+    });
+
+    agPacienteSelect.addEventListener("change", () => {
+      const selectedId = agPacienteSelect.value;
+      if (!selectedId) return;
+      const found = patientsData.find((p) => String(p.id) === String(selectedId));
+      if (found) agPacienteNomeInput.value = found.nome || "";
+    });
+
+    agendaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!agPacienteNomeInput.value.trim() || !agDataInput.value || !agHoraInput.value) return;
+      try {
+        setStatus("Salvando agendamento...");
+        await postGas({
+          action: "upsert_agendamento",
+          id: agIdInput.value.trim() || "",
+          data: agDataInput.value,
+          hora: agHoraInput.value,
+          paciente_id: agPacienteSelect.value || "",
+          paciente_nome: agPacienteNomeInput.value.trim(),
+          tipo: agTipoInput.value,
+          status: agStatusInput.value,
+          motivo: agMotivoInput.value.trim()
+        });
+        agendaForm.reset();
+        agIdInput.value = "";
+        await loadConsultorio();
+        setStatus("Agendamento salvo na planilha.");
+      } catch (err) {
+        setStatus(`Erro ao salvar agendamento: ${err.message}`, true);
+      }
+    });
+
+    resetAgendaBtn.addEventListener("click", () => {
+      agendaForm.reset();
+      agIdInput.value = "";
+    });
+
+    clearAgendaDateBtn.addEventListener("click", () => {
+      agendaFilterDateInput.value = "";
+      renderAgenda();
+    });
+
+    agendaFilterDateInput.addEventListener("change", renderAgenda);
+    patientSearchInput.addEventListener("input", renderPatients);
+    prontuarioFilterPatientSelect.addEventListener("change", renderProntuario);
+    prontuarioSearchInput.addEventListener("input", renderProntuario);
+
+    clearActivePatientBtn.addEventListener("click", () => {
+      activePatient = null;
+      updateActivePatientUI();
+    });
+
+    navButtons.ai.addEventListener("click", () => switchMainView("ai"));
+    navButtons.patients.addEventListener("click", () => switchMainView("patients"));
+    navButtons.agenda.addEventListener("click", () => switchMainView("agenda"));
+    navButtons.prontuario.addEventListener("click", () => switchMainView("prontuario"));
+    navButtons.rx.addEventListener("click", () => switchMainView("rx"));
+
+    sendToRxBtn.addEventListener("click", () => {
+      if (activePatient && activePatient.nome) {
+        rxPatientInput.value = activePatient.nome;
+      }
+      if (!rxDateInput.value.trim()) {
+        rxDateInput.value = nowFormatted();
+      }
+      if (lastAiReply) {
+        rxTextInput.value = lastAiReply;
+      } else if (promptInput.value.trim()) {
+        rxTextInput.value = promptInput.value.trim();
+      }
+      switchMainView("rx");
+    });
+
+    [rxModelSelect, rxDateInput, rxPatientInput, rxAddressInput, rxTextInput].forEach((el) => {
+      el.addEventListener("input", renderRxPreview);
+      el.addEventListener("change", renderRxPreview);
+    });
+
+    rxPrintBtn.addEventListener("click", () => {
+      renderRxPreview();
+      window.print();
+    });
+
+    rxClearBtn.addEventListener("click", () => {
+      rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
+      rxAddressInput.value = "";
+      rxTextInput.value = "";
+      rxDateInput.value = nowFormatted();
+      renderRxPreview();
+    });
+
+    tabProtocolsBtn.addEventListener("click", () => {
+      activeTab = "protocols";
+      tabProtocolsBtn.classList.add("active");
+      tabMedsBtn.classList.remove("active");
+      renderCurrentTab();
+    });
+
+    tabMedsBtn.addEventListener("click", () => {
+      activeTab = "meds";
+      tabMedsBtn.classList.add("active");
+      tabProtocolsBtn.classList.remove("active");
+      renderCurrentTab();
+    });
+
+    searchInput.addEventListener("input", renderCurrentTab);
+    askDermatoBtn.addEventListener("click", askDermato);
+    askAiBtn.addEventListener("click", askGemini);
+    saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
+    clearChatBtn.addEventListener("click", () => {
+      lastAiReply = "";
+      lastUserPrompt = "";
+      chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
+    });
+
+    rxDateInput.value = nowFormatted();
+    updateStats();
+    updateActivePatientUI();
+    renderCurrentTab();
+    renderRxPreview();
+
+    if (isTelegramMiniApp && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+      setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}. Carregando planilha...`);
+    }
+
+    loadDatabase();
+  </script>
+</body>
+</html>
