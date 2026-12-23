@@ -98,23 +98,14 @@
       background: rgba(255, 255, 255, 0.28);
     }
 
-    .config-bar {
-      max-width: 1360px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto auto;
-      gap: 8px;
-      align-items: center;
-    }
-
     .main-nav {
       max-width: 1360px;
-      margin: 10px auto 0;
+      margin: 12px auto 0;
       padding: 0 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
     .nav-btn {
@@ -220,7 +211,7 @@
     }
 
     @media (max-width: 960px) {
-      .grid-2, .config-bar, .form-grid {
+      .grid-2, .form-grid {
         grid-template-columns: 1fr !important;
       }
     }
@@ -601,18 +592,11 @@
       <h1 class="brand-title">Telemedicina — IA Clínica + Consultório</h1>
       <div class="topbar-right">
         <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas • 0 pacientes</span>
+        <button id="syncAllBtn" type="button" class="top-link-btn">Sincronizar</button>
         <button id="openDermatoTgBtn" type="button" class="top-link-btn">Dermato TG</button>
       </div>
     </div>
   </header>
-
-  <section class="config-bar" aria-label="Configurações de conexão">
-    <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" autocomplete="off" />
-    <input id="dermatoGasUrlInput" type="url" placeholder="URL do GAS Dermato (/exec)" autocomplete="off" />
-    <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza... / AQ...)" autocomplete="off" />
-    <button id="saveLoadBtn" type="button">Salvar &amp; Carregar</button>
-    <button id="syncConsultorioBtn" type="button" class="secondary">Sincronizar Agenda/Pacientes</button>
-  </section>
 
   <nav class="main-nav" aria-label="Módulos do aplicativo">
     <button id="navAiBtn" type="button" class="nav-btn active">IA Clínica</button>
@@ -623,7 +607,7 @@
   </nav>
 
   <div class="status-banner">
-    <div id="statusBox" class="status-box">Pronto. Informe a URL /exec e a chave Gemini, depois clique em Salvar &amp; Carregar.</div>
+    <div id="statusBox" class="status-box">Iniciando conexão com a planilha...</div>
   </div>
 
   <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
@@ -870,14 +854,24 @@
       }
     }
 
+    // Endpoints e chave embutidos diretamente no código (sem inputs visíveis na tela)
     const MODEL_NAME = "gemini-3.5-flash-lite";
-    const LS_GAS_URL = "telemed_gas_exec_url_v1";
-    const LS_DERMATO_GAS_URL = "telemed_dermato_gas_url_v1";
-    const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
     const DEFAULT_DERMATO_GAS_URL = "https://script.google.com/macros/s/AKfycbyeQ5-gq9TFWbqJm8p8jY6BxqbvRxTw2nRyRPKf80wmu3X6TSNec4CvDB8aIfoKPj_9/exec";
     const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
+
+    function getGasUrl() {
+      return DEFAULT_GAS_URL;
+    }
+
+    function getDermatoGasUrl() {
+      return DEFAULT_DERMATO_GAS_URL;
+    }
+
+    function getGeminiKey() {
+      return DEFAULT_GEMINI_KEY;
+    }
 
     let medsData = [];
     let protocolsData = [];
@@ -891,12 +885,8 @@
     let dermatoPhotos = [];
     let camStream = null;
 
-    const gasUrlInput = document.getElementById("gasUrlInput");
-    const dermatoGasUrlInput = document.getElementById("dermatoGasUrlInput");
-    const geminiKeyInput = document.getElementById("geminiKeyInput");
     const openDermatoTgBtn = document.getElementById("openDermatoTgBtn");
-    const saveLoadBtn = document.getElementById("saveLoadBtn");
-    const syncConsultorioBtn = document.getElementById("syncConsultorioBtn");
+    const syncAllBtn = document.getElementById("syncAllBtn");
     const statusBox = document.getElementById("statusBox");
     const statsPill = document.getElementById("statsPill");
 
@@ -997,7 +987,7 @@
     }
 
     function getDermatoAppUrl() {
-      const base = (dermatoGasUrlInput.value || DEFAULT_DERMATO_GAS_URL).trim();
+      const base = getDermatoGasUrl().trim();
       if (!base) return DEFAULT_DERMATO_APP_URL;
       return base.includes("view=app") ? base : `${base}${base.includes("?") ? "&" : "?"}view=app`;
     }
@@ -1633,7 +1623,7 @@
     async function postToEndpoint(url, payload) {
       const rawUrl = String(url || "").trim();
       if (!rawUrl) {
-        throw new Error("Informe a URL /exec do Google Apps Script.");
+        throw new Error("Endpoint não configurado.");
       }
       const resp = await fetch(rawUrl, {
         method: "POST",
@@ -1654,11 +1644,11 @@
     }
 
     async function postGas(payload) {
-      return postToEndpoint(gasUrlInput.value.trim(), payload);
+      return postToEndpoint(getGasUrl(), payload);
     }
 
     async function loadConsultorio() {
-      const rawUrl = gasUrlInput.value.trim();
+      const rawUrl = getGasUrl();
       if (!rawUrl) return;
       const sep = rawUrl.includes("?") ? "&" : "?";
       const resp = await fetch(`${rawUrl}${sep}action=consultorio_all&t=${Date.now()}`, {
@@ -1682,9 +1672,9 @@
     }
 
     async function loadDatabase() {
-      const rawUrl = gasUrlInput.value.trim();
+      const rawUrl = getGasUrl();
       if (!rawUrl) {
-        setStatus("Informe a URL /exec do Google Apps Script antes de carregar.", true);
+        setStatus("Endpoint principal não configurado.", true);
         return;
       }
 
@@ -1692,7 +1682,7 @@
       const fetchUrl = `${rawUrl}${sep}action=all&t=${Date.now()}`;
 
       setStatus("Carregando dados da planilha...");
-      saveLoadBtn.disabled = true;
+      syncAllBtn.disabled = true;
 
       try {
         const resp = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
@@ -1726,7 +1716,7 @@
       } catch (err) {
         setStatus(`Erro ao carregar planilha: ${err.message}`, true);
       } finally {
-        saveLoadBtn.disabled = false;
+        syncAllBtn.disabled = false;
       }
     }
 
@@ -1845,10 +1835,12 @@
       openExternalLink(getDermatoAppUrl());
     });
 
+    syncAllBtn.addEventListener("click", loadDatabase);
+
     async function askDermato() {
-      const dermatoUrl = dermatoGasUrlInput.value.trim();
+      const dermatoUrl = getDermatoGasUrl();
       if (!dermatoUrl) {
-        setStatus("Informe a URL /exec do GAS Dermato.", true);
+        setStatus("Endpoint do Dermato não configurado.", true);
         return;
       }
       if (!dermatoPhotos.length) {
@@ -1856,7 +1848,6 @@
         return;
       }
 
-      localStorage.setItem(LS_DERMATO_GAS_URL, dermatoUrl);
       const contexto = promptInput.value.trim() || (activePatient ? `Paciente: ${activePatient.nome}. Alergias: ${activePatient.alergias || "N/I"}.` : "Não informado.");
 
       lastUserPrompt = `[DERMATO - ${dermatoPhotos.length} foto(s)] ${contexto}`;
@@ -1897,11 +1888,11 @@
     }
 
     async function askGemini() {
-      const apiKey = geminiKeyInput.value.trim();
+      const apiKey = getGeminiKey();
       const userPrompt = promptInput.value.trim();
 
       if (!apiKey) {
-        setStatus("Informe a chave da API Gemini antes de consultar.", true);
+        setStatus("Chave da IA não configurada.", true);
         return;
       }
       if (!userPrompt && !dermatoPhotos.length) {
@@ -1909,7 +1900,6 @@
         return;
       }
 
-      localStorage.setItem(LS_GEMINI_KEY, apiKey);
       const effectivePrompt = userPrompt || "Analise esta imagem clínica.";
       lastUserPrompt = effectivePrompt;
       appendChat("user", effectivePrompt);
@@ -2116,26 +2106,6 @@
       renderRxPreview();
     });
 
-    saveLoadBtn.addEventListener("click", () => {
-      const url = gasUrlInput.value.trim();
-      const dermatoUrl = dermatoGasUrlInput.value.trim();
-      const key = geminiKeyInput.value.trim();
-      if (url) localStorage.setItem(LS_GAS_URL, url);
-      if (dermatoUrl) localStorage.setItem(LS_DERMATO_GAS_URL, dermatoUrl);
-      if (key) localStorage.setItem(LS_GEMINI_KEY, key);
-      loadDatabase();
-    });
-
-    syncConsultorioBtn.addEventListener("click", async () => {
-      try {
-        setStatus("Sincronizando pacientes, agenda e prontuário...");
-        await loadConsultorio();
-        setStatus("Pacientes, agenda e prontuário sincronizados.");
-      } catch (err) {
-        setStatus(`Erro ao sincronizar consultório: ${err.message}`, true);
-      }
-    });
-
     tabProtocolsBtn.addEventListener("click", () => {
       activeTab = "protocols";
       tabProtocolsBtn.classList.add("active");
@@ -2160,16 +2130,6 @@
       chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
     });
 
-    const savedGasUrl = localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
-    const savedDermatoGasUrl = localStorage.getItem(LS_DERMATO_GAS_URL) || DEFAULT_DERMATO_GAS_URL;
-    const savedGeminiKey = localStorage.getItem(LS_GEMINI_KEY) || DEFAULT_GEMINI_KEY;
-    if (!localStorage.getItem(LS_GAS_URL)) localStorage.setItem(LS_GAS_URL, DEFAULT_GAS_URL);
-    if (!localStorage.getItem(LS_DERMATO_GAS_URL)) localStorage.setItem(LS_DERMATO_GAS_URL, DEFAULT_DERMATO_GAS_URL);
-    if (!localStorage.getItem(LS_GEMINI_KEY)) localStorage.setItem(LS_GEMINI_KEY, DEFAULT_GEMINI_KEY);
-
-    gasUrlInput.value = savedGasUrl;
-    dermatoGasUrlInput.value = savedDermatoGasUrl;
-    geminiKeyInput.value = savedGeminiKey;
     rxDateInput.value = nowFormatted();
     updateStats();
     updateActivePatientUI();
@@ -2177,12 +2137,10 @@
     renderRxPreview();
 
     if (isTelegramMiniApp && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-      setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}.`);
+      setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}. Carregando planilha...`);
     }
 
-    if (gasUrlInput.value.trim()) {
-      loadDatabase();
-    }
+    loadDatabase();
   </script>
 </body>
 </html>
