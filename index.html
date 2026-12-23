@@ -59,6 +59,13 @@
       gap: 10px;
     }
 
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .brand-title {
       font-size: 1rem;
       font-weight: 700;
@@ -73,12 +80,30 @@
       font-weight: 600;
     }
 
+    .top-link-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .top-link-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
     .config-bar {
       max-width: 1360px;
       margin: 12px auto 0;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) auto auto;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto auto;
       gap: 8px;
       align-items: center;
     }
@@ -258,6 +283,23 @@
     .msg.ai {
       background: var(--surface);
       border: 1px solid var(--border);
+    }
+
+    .dermato-box {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .dermato-preview {
+      max-height: 160px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: none;
     }
 
     .controls-row {
@@ -498,6 +540,36 @@
       font-size: 8.5px;
     }
 
+    .modal-camera {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-camera.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      max-height: 360px;
+    }
+
     #printArea {
       display: none;
     }
@@ -527,12 +599,16 @@
   <header class="topbar">
     <div class="topbar-inner">
       <h1 class="brand-title">Telemedicina — IA Clínica + Consultório</h1>
-      <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas • 0 pacientes</span>
+      <div class="topbar-right">
+        <span id="statsPill" class="stats-pill">0 medicamentos • 0 protocolos/fórmulas • 0 pacientes</span>
+        <button id="openDermatoTgBtn" type="button" class="top-link-btn">Dermato TG</button>
+      </div>
     </div>
   </header>
 
   <section class="config-bar" aria-label="Configurações de conexão">
     <input id="gasUrlInput" type="url" placeholder="URL do Google Apps Script (/exec)" autocomplete="off" />
+    <input id="dermatoGasUrlInput" type="url" placeholder="URL do GAS Dermato (/exec)" autocomplete="off" />
     <input id="geminiKeyInput" type="password" placeholder="Chave da API Gemini (AIza... / AQ...)" autocomplete="off" />
     <button id="saveLoadBtn" type="button">Salvar &amp; Carregar</button>
     <button id="syncConsultorioBtn" type="button" class="secondary">Sincronizar Agenda/Pacientes</button>
@@ -553,7 +629,7 @@
   <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
     <div class="grid-2">
       <div class="card">
-        <h2>Assistente de IA Clínica (gemini-3.5-flash-lite)</h2>
+        <h2>Assistente de IA Clínica + Dermato</h2>
 
         <div class="patient-chip">
           <span id="activePatientBanner">Paciente ativo: Nenhum selecionado</span>
@@ -561,10 +637,22 @@
         </div>
 
         <div id="chatLog" class="chat-log">
-          <div class="msg ai">Pronto. Descreva o caso clínico ou use os botões <strong>+ Inserir na IA</strong> para puxar um medicamento ou protocolo/fórmula direto para a análise.</div>
+          <div class="msg ai">Pronto. Descreva o caso clínico, insira um item da base ou envie uma <strong>foto dermatológica</strong> para obter as hipóteses cruzadas com o Manual de Dermato.</div>
         </div>
 
-        <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / sintomas..."></textarea>
+        <textarea id="promptInput" rows="4" placeholder="Ex.: Paciente com dor torácica / febre / lesão pruriginosa há 5 dias..."></textarea>
+
+        <div class="dermato-box">
+          <label for="dermatoPhotoInput">Foto dermatológica (1 ou mais imagens para hipóteses)</label>
+          <div class="controls-row" style="margin-top:0;">
+            <button id="openCamBtn" type="button" class="secondary insert-btn">Câmera</button>
+            <input id="cameraNativeInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+            <input id="dermatoPhotoInput" type="file" accept="image/*" multiple style="flex:1 1 200px;" />
+            <button id="askDermatoBtn" type="button">Analisar Foto (Dermato)</button>
+            <button id="clearPhotoBtn" type="button" class="secondary insert-btn" style="display:none;">Limpar foto</button>
+          </div>
+          <img id="dermatoPreviewImg" class="dermato-preview" alt="Prévia da foto dermatológica" />
+        </div>
 
         <div class="controls-row">
           <select id="modeSelect">
@@ -758,6 +846,17 @@
     </div>
   </section>
 
+  <div id="camModal" class="modal-camera" role="dialog" aria-label="Câmera dermatológica">
+    <div class="modal-box">
+      <video id="camVideo" autoplay playsinline></video>
+      <canvas id="camCanvas" style="display:none;"></canvas>
+      <div class="controls-row">
+        <button id="snapBtn" type="button">Capturar Foto</button>
+        <button id="closeCamBtn" type="button" class="secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="printArea"></div>
 
   <script>
@@ -773,8 +872,11 @@
 
     const MODEL_NAME = "gemini-3.5-flash-lite";
     const LS_GAS_URL = "telemed_gas_exec_url_v1";
+    const LS_DERMATO_GAS_URL = "telemed_dermato_gas_url_v1";
     const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
+    const DEFAULT_DERMATO_GAS_URL = "https://script.google.com/macros/s/AKfycbyeQ5-gq9TFWbqJm8p8jY6BxqbvRxTw2nRyRPKf80wmu3X6TSNec4CvDB8aIfoKPj_9/exec";
+    const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
 
     let medsData = [];
@@ -786,9 +888,13 @@
     let activePatient = null;
     let lastAiReply = "";
     let lastUserPrompt = "";
+    let dermatoPhotos = [];
+    let camStream = null;
 
     const gasUrlInput = document.getElementById("gasUrlInput");
+    const dermatoGasUrlInput = document.getElementById("dermatoGasUrlInput");
     const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const openDermatoTgBtn = document.getElementById("openDermatoTgBtn");
     const saveLoadBtn = document.getElementById("saveLoadBtn");
     const syncConsultorioBtn = document.getElementById("syncConsultorioBtn");
     const statusBox = document.getElementById("statusBox");
@@ -813,11 +919,23 @@
     const clearActivePatientBtn = document.getElementById("clearActivePatientBtn");
     const chatLog = document.getElementById("chatLog");
     const promptInput = document.getElementById("promptInput");
+    const openCamBtn = document.getElementById("openCamBtn");
+    const cameraNativeInput = document.getElementById("cameraNativeInput");
+    const dermatoPhotoInput = document.getElementById("dermatoPhotoInput");
+    const askDermatoBtn = document.getElementById("askDermatoBtn");
+    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+    const dermatoPreviewImg = document.getElementById("dermatoPreviewImg");
     const modeSelect = document.getElementById("modeSelect");
     const askAiBtn = document.getElementById("askAiBtn");
     const sendToRxBtn = document.getElementById("sendToRxBtn");
     const saveEvolucaoBtn = document.getElementById("saveEvolucaoBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
+
+    const camModal = document.getElementById("camModal");
+    const camVideo = document.getElementById("camVideo");
+    const camCanvas = document.getElementById("camCanvas");
+    const snapBtn = document.getElementById("snapBtn");
+    const closeCamBtn = document.getElementById("closeCamBtn");
 
     const tabProtocolsBtn = document.getElementById("tabProtocolsBtn");
     const tabMedsBtn = document.getElementById("tabMedsBtn");
@@ -878,6 +996,12 @@
       }
     }
 
+    function getDermatoAppUrl() {
+      const base = (dermatoGasUrlInput.value || DEFAULT_DERMATO_GAS_URL).trim();
+      if (!base) return DEFAULT_DERMATO_APP_URL;
+      return base.includes("view=app") ? base : `${base}${base.includes("?") ? "&" : "?"}view=app`;
+    }
+
     function norm(str) {
       return String(str || "")
         .normalize("NFD")
@@ -893,6 +1017,18 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function htmlTagToText(str) {
+      return String(str || "")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|li)>/gi, "\n")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .trim();
     }
 
     function nowFormatted() {
@@ -1494,8 +1630,8 @@
       });
     }
 
-    async function postGas(payload) {
-      const rawUrl = gasUrlInput.value.trim();
+    async function postToEndpoint(url, payload) {
+      const rawUrl = String(url || "").trim();
       if (!rawUrl) {
         throw new Error("Informe a URL /exec do Google Apps Script.");
       }
@@ -1512,9 +1648,13 @@
         throw new Error(`Resposta não JSON do POST: ${text.slice(0, 120)}`);
       }
       if (json && json.ok === false) {
-        throw new Error(json.error || "Falha ao gravar na planilha.");
+        throw new Error(json.error || "Falha ao processar no Google Apps Script.");
       }
       return json;
+    }
+
+    async function postGas(payload) {
+      return postToEndpoint(gasUrlInput.value.trim(), payload);
     }
 
     async function loadConsultorio() {
@@ -1590,6 +1730,158 @@
       }
     }
 
+    function readFilesAsBase64(fileList) {
+      const files = Array.from(fileList || []).slice(0, 5);
+      return Promise.all(
+        files.map((file) =>
+          new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = String(reader.result || "");
+              const base64 = dataUrl.split(",")[1] || "";
+              resolve({
+                mimeType: file.type || "image/jpeg",
+                base64,
+                dataUrl
+              });
+            };
+            reader.onerror = () => reject(new Error("Falha ao ler imagem."));
+            reader.readAsDataURL(file);
+          })
+        )
+      );
+    }
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      camModal.classList.remove("open");
+    }
+
+    openCamBtn.addEventListener("click", async () => {
+      if (dermatoPhotos.length >= 5) {
+        setStatus("Limite de 5 fotos por análise atingido.", true);
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          camVideo.srcObject = camStream;
+          camModal.classList.add("open");
+          return;
+        } catch {
+          // Fallback para câmera nativa no celular/tablet
+        }
+      }
+      cameraNativeInput.click();
+    });
+
+    snapBtn.addEventListener("click", () => {
+      if (!camVideo.videoWidth) return;
+      camCanvas.width = camVideo.videoWidth;
+      camCanvas.height = camVideo.videoHeight;
+      const ctx = camCanvas.getContext("2d");
+      ctx.drawImage(camVideo, 0, 0);
+      const dataUrl = camCanvas.toDataURL("image/jpeg", 0.85);
+      dermatoPhotos = dermatoPhotos.concat([{
+        mimeType: "image/jpeg",
+        base64: dataUrl.split(",")[1] || "",
+        dataUrl
+      }]).slice(0, 5);
+      dermatoPreviewImg.src = dataUrl;
+      dermatoPreviewImg.style.display = "block";
+      clearPhotoBtn.style.display = "inline-flex";
+      stopCamera();
+      setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) pronta(s).`);
+    });
+
+    closeCamBtn.addEventListener("click", stopCamera);
+
+    cameraNativeInput.addEventListener("change", async () => {
+      if (!cameraNativeInput.files || !cameraNativeInput.files.length) return;
+      try {
+        const novas = await readFilesAsBase64(cameraNativeInput.files);
+        dermatoPhotos = dermatoPhotos.concat(novas).slice(0, 5);
+        dermatoPreviewImg.src = dermatoPhotos[dermatoPhotos.length - 1].dataUrl;
+        dermatoPreviewImg.style.display = "block";
+        clearPhotoBtn.style.display = "inline-flex";
+        cameraNativeInput.value = "";
+        setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) pronta(s).`);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    });
+
+    dermatoPhotoInput.addEventListener("change", async () => {
+      if (!dermatoPhotoInput.files || !dermatoPhotoInput.files.length) return;
+      try {
+        dermatoPhotos = await readFilesAsBase64(dermatoPhotoInput.files);
+        if (dermatoPhotos.length > 0) {
+          dermatoPreviewImg.src = dermatoPhotos[0].dataUrl;
+          dermatoPreviewImg.style.display = "block";
+          clearPhotoBtn.style.display = "inline-flex";
+          setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) carregada(s).`);
+        }
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    });
+
+    clearPhotoBtn.addEventListener("click", () => {
+      dermatoPhotoInput.value = "";
+      cameraNativeInput.value = "";
+      dermatoPhotos = [];
+      dermatoPreviewImg.src = "";
+      dermatoPreviewImg.style.display = "none";
+      clearPhotoBtn.style.display = "none";
+    });
+
+    openDermatoTgBtn.addEventListener("click", () => {
+      openExternalLink(getDermatoAppUrl());
+    });
+
+    async function askDermato() {
+      const dermatoUrl = dermatoGasUrlInput.value.trim();
+      if (!dermatoUrl) {
+        setStatus("Informe a URL /exec do GAS Dermato.", true);
+        return;
+      }
+      if (!dermatoPhotos.length) {
+        setStatus("Selecione ou tire pelo menos uma foto dermatológica antes de analisar.", true);
+        return;
+      }
+
+      localStorage.setItem(LS_DERMATO_GAS_URL, dermatoUrl);
+      const contexto = promptInput.value.trim() || (activePatient ? `Paciente: ${activePatient.nome}. Alergias: ${activePatient.alergias || "N/I"}.` : "Não informado.");
+
+      lastUserPrompt = `[DERMATO - ${dermatoPhotos.length} foto(s)] ${contexto}`;
+      appendChat("user", lastUserPrompt);
+      askDermatoBtn.disabled = true;
+      setStatus("Enviando foto para o Dermato_bot (Manual de Dermato)...");
+
+      try {
+        const res = await postToEndpoint(dermatoUrl, {
+          action: "dermato_analyze",
+          contexto,
+          fotos: dermatoPhotos.map((f) => ({ mimeType: f.mimeType, base64: f.base64 }))
+        });
+        const texto = htmlTagToText(res.resposta || "Sem resposta do Dermato_bot.");
+        lastAiReply = texto;
+        appendChat("ai", texto);
+        setStatus("Hipóteses dermatológicas recebidas.");
+      } catch (err) {
+        appendChat("ai", `Erro no Dermato_bot: ${err.message}`);
+        setStatus(`Erro no Dermato_bot: ${err.message}`, true);
+      } finally {
+        askDermatoBtn.disabled = false;
+      }
+    }
+
     function buildSystemInstruction(mode) {
       const base = "Você é um assistente clínico de apoio à decisão médica em português. Seja objetivo, claro, seguro e destaque sinais de alarme (red flags) sempre que aplicável. Não substitui o julgamento clínico presencial.";
       if (mode === "soap") {
@@ -1612,17 +1904,30 @@
         setStatus("Informe a chave da API Gemini antes de consultar.", true);
         return;
       }
-      if (!userPrompt) {
-        setStatus("Digite um caso clínico ou insira um item antes de consultar a IA.", true);
+      if (!userPrompt && !dermatoPhotos.length) {
+        setStatus("Digite um caso clínico ou anexe uma foto antes de consultar a IA.", true);
         return;
       }
 
       localStorage.setItem(LS_GEMINI_KEY, apiKey);
-      lastUserPrompt = userPrompt;
-      appendChat("user", userPrompt);
+      const effectivePrompt = userPrompt || "Analise esta imagem clínica.";
+      lastUserPrompt = effectivePrompt;
+      appendChat("user", effectivePrompt);
       promptInput.value = "";
       askAiBtn.disabled = true;
       setStatus(`Consultando ${MODEL_NAME}...`);
+
+      const parts = [{ text: effectivePrompt }];
+      dermatoPhotos.forEach((img) => {
+        if (img.base64) {
+          parts.push({
+            inlineData: {
+              mimeType: img.mimeType || "image/jpeg",
+              data: img.base64
+            }
+          });
+        }
+      });
 
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1633,12 +1938,7 @@
             systemInstruction: {
               parts: [{ text: buildSystemInstruction(modeSelect.value) }]
             },
-            contents: [
-              {
-                role: "user",
-                parts: [{ text: userPrompt }]
-              }
-            ]
+            contents: [{ role: "user", parts }]
           })
         });
 
@@ -1818,8 +2118,10 @@
 
     saveLoadBtn.addEventListener("click", () => {
       const url = gasUrlInput.value.trim();
+      const dermatoUrl = dermatoGasUrlInput.value.trim();
       const key = geminiKeyInput.value.trim();
       if (url) localStorage.setItem(LS_GAS_URL, url);
+      if (dermatoUrl) localStorage.setItem(LS_DERMATO_GAS_URL, dermatoUrl);
       if (key) localStorage.setItem(LS_GEMINI_KEY, key);
       loadDatabase();
     });
@@ -1849,6 +2151,7 @@
     });
 
     searchInput.addEventListener("input", renderCurrentTab);
+    askDermatoBtn.addEventListener("click", askDermato);
     askAiBtn.addEventListener("click", askGemini);
     saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
     clearChatBtn.addEventListener("click", () => {
@@ -1858,11 +2161,14 @@
     });
 
     const savedGasUrl = localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
+    const savedDermatoGasUrl = localStorage.getItem(LS_DERMATO_GAS_URL) || DEFAULT_DERMATO_GAS_URL;
     const savedGeminiKey = localStorage.getItem(LS_GEMINI_KEY) || DEFAULT_GEMINI_KEY;
     if (!localStorage.getItem(LS_GAS_URL)) localStorage.setItem(LS_GAS_URL, DEFAULT_GAS_URL);
+    if (!localStorage.getItem(LS_DERMATO_GAS_URL)) localStorage.setItem(LS_DERMATO_GAS_URL, DEFAULT_DERMATO_GAS_URL);
     if (!localStorage.getItem(LS_GEMINI_KEY)) localStorage.setItem(LS_GEMINI_KEY, DEFAULT_GEMINI_KEY);
 
     gasUrlInput.value = savedGasUrl;
+    dermatoGasUrlInput.value = savedDermatoGasUrl;
     geminiKeyInput.value = savedGeminiKey;
     rxDateInput.value = nowFormatted();
     updateStats();
