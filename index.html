@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Telemedicina — IA Clínica + Consultório</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -380,7 +381,6 @@
       margin-bottom: 4px;
     }
 
-    /* ESTILOS DO RECEITUÁRIO (2 VIAS) */
     .rx-preview-wrap {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -498,7 +498,6 @@
       font-size: 8.5px;
     }
 
-    /* REGRAS DE IMPRESSÃO */
     #printArea {
       display: none;
     }
@@ -551,7 +550,6 @@
     <div id="statusBox" class="status-box">Pronto. Informe a URL /exec e a chave Gemini, depois clique em Salvar &amp; Carregar.</div>
   </div>
 
-  <!-- ABA 1: IA CLÍNICA + MEDICAMENTOS E PROTOCOLOS -->
   <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
     <div class="grid-2">
       <div class="card">
@@ -595,7 +593,6 @@
     </div>
   </section>
 
-  <!-- ABA 2: PACIENTES -->
   <section id="viewPatients" class="view-section" aria-label="Pacientes">
     <div class="grid-2">
       <div class="card">
@@ -646,7 +643,6 @@
     </div>
   </section>
 
-  <!-- ABA 3: AGENDAMENTOS -->
   <section id="viewAgenda" class="view-section" aria-label="Agendamentos">
     <div class="grid-2">
       <div class="card">
@@ -711,7 +707,6 @@
     </div>
   </section>
 
-  <!-- ABA 4: PRONTUÁRIO -->
   <section id="viewProntuario" class="view-section" aria-label="Prontuário">
     <div class="card">
       <h2>Histórico Clínico / Prontuário</h2>
@@ -726,7 +721,6 @@
     </div>
   </section>
 
-  <!-- ABA 5: RECEITUÁRIO & IMPRESSÃO (2 VIAS) -->
   <section id="viewRx" class="view-section" aria-label="Receituário e Impressão">
     <div class="card">
       <h2>Receituário &amp; Impressão (2 Vias em Paisagem)</h2>
@@ -764,7 +758,6 @@
     </div>
   </section>
 
-  <!-- ÁREA EXCLUSIVA PARA IMPRESSÃO -->
   <div id="printArea"></div>
 
   <script>
@@ -782,7 +775,7 @@
     const LS_GAS_URL = "telemed_gas_exec_url_v1";
     const LS_GEMINI_KEY = "telemed_gemini_api_key_v1";
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
-    const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6KUfWxKKmEw64RhsIz4kZDGm6s9ujQ4cE_B196l82V76g";
+    const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
 
     let medsData = [];
     let protocolsData = [];
@@ -876,6 +869,14 @@
     const rxClearBtn = document.getElementById("rxClearBtn");
     const rxPreviewWrap = document.getElementById("rxPreviewWrap");
     const printArea = document.getElementById("printArea");
+
+    function openExternalLink(url) {
+      if (isTelegramMiniApp && tg && typeof tg.openLink === "function") {
+        tg.openLink(url, { try_instant_view: false });
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
 
     function norm(str) {
       return String(str || "")
@@ -1358,19 +1359,23 @@
           };
           if (a.motivo) insertIntoPrompt(`Motivo do agendamento: ${a.motivo}`);
           startAtendimento(found);
-          await postGas({
-            action: "upsert_agendamento",
-            id: a.id,
-            data: a.data,
-            hora: a.hora,
-            paciente_id: a.paciente_id,
-            paciente_nome: a.paciente_nome,
-            tipo: a.tipo,
-            status: "Em atendimento",
-            motivo: a.motivo,
-            link_meet: a.link_meet || ""
-          });
-          await loadConsultorio();
+          try {
+            await postGas({
+              action: "upsert_agendamento",
+              id: a.id,
+              data: a.data,
+              hora: a.hora,
+              paciente_id: a.paciente_id,
+              paciente_nome: a.paciente_nome,
+              tipo: a.tipo,
+              status: "Em atendimento",
+              motivo: a.motivo,
+              link_meet: a.link_meet || ""
+            });
+            await loadConsultorio();
+          } catch (err) {
+            setStatus(`Erro ao atualizar status: ${err.message}`, true);
+          }
         });
 
         const doneBtn = document.createElement("button");
@@ -1378,19 +1383,23 @@
         doneBtn.className = "secondary insert-btn";
         doneBtn.textContent = "Concluir";
         doneBtn.addEventListener("click", async () => {
-          await postGas({
-            action: "upsert_agendamento",
-            id: a.id,
-            data: a.data,
-            hora: a.hora,
-            paciente_id: a.paciente_id,
-            paciente_nome: a.paciente_nome,
-            tipo: a.tipo,
-            status: "Concluído",
-            motivo: a.motivo,
-            link_meet: a.link_meet || ""
-          });
-          await loadConsultorio();
+          try {
+            await postGas({
+              action: "upsert_agendamento",
+              id: a.id,
+              data: a.data,
+              hora: a.hora,
+              paciente_id: a.paciente_id,
+              paciente_nome: a.paciente_nome,
+              tipo: a.tipo,
+              status: "Concluído",
+              motivo: a.motivo,
+              link_meet: a.link_meet || ""
+            });
+            await loadConsultorio();
+          } catch (err) {
+            setStatus(`Erro ao concluir agendamento: ${err.message}`, true);
+          }
         });
 
         const meetUrl = String(a.link_meet || "").trim();
@@ -1405,11 +1414,7 @@
           meetLink.addEventListener("click", (e) => {
             if (isTelegramMiniApp && tg) {
               e.preventDefault();
-              if (typeof tg.openLink === "function") {
-                tg.openLink(meetUrl, { try_instant_view: false });
-              } else {
-                window.open(meetUrl, "_blank", "noopener,noreferrer");
-              }
+              openExternalLink(meetUrl);
             }
           });
         }
@@ -1433,11 +1438,7 @@
           zapLink.addEventListener("click", (e) => {
             if (isTelegramMiniApp && tg) {
               e.preventDefault();
-              if (typeof tg.openLink === "function") {
-                tg.openLink(zapUrl, { try_instant_view: false });
-              } else {
-                window.open(zapUrl, "_blank", "noopener,noreferrer");
-              }
+              openExternalLink(zapUrl);
             }
           });
         }
@@ -1451,6 +1452,8 @@
         card.appendChild(header);
 
         agendaList.appendChild(card);
+      });
+    }
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
