@@ -1414,16 +1414,43 @@
           });
         }
 
+        const phoneRaw = String(
+          a.telefone ||
+          (patientsData.find((p) => String(p.id) === String(a.paciente_id)) || {}).telefone ||
+          ""
+        ).replace(/\D/g, "");
+        const phoneBr = phoneRaw ? (phoneRaw.startsWith("55") ? phoneRaw : `55${phoneRaw}`) : "";
+        const zapUrl = String(a.link_whatsapp || "").trim() || (phoneBr ? `https://wa.me/${phoneBr}` : "");
+
+        let zapLink = null;
+        if (zapUrl) {
+          zapLink = document.createElement("a");
+          zapLink.href = zapUrl;
+          zapLink.target = "_blank";
+          zapLink.rel = "noopener noreferrer";
+          zapLink.className = "insert-btn secondary";
+          zapLink.textContent = "Vídeo WhatsApp";
+          zapLink.addEventListener("click", (e) => {
+            if (isTelegramMiniApp && tg) {
+              e.preventDefault();
+              if (typeof tg.openLink === "function") {
+                tg.openLink(zapUrl, { try_instant_view: false });
+              } else {
+                window.open(zapUrl, "_blank", "noopener,noreferrer");
+              }
+            }
+          });
+        }
+
         actions.appendChild(callBtn);
         actions.appendChild(doneBtn);
         if (meetLink) actions.appendChild(meetLink);
+        if (zapLink) actions.appendChild(zapLink);
         header.appendChild(info);
         header.appendChild(actions);
         card.appendChild(header);
 
         agendaList.appendChild(card);
-      });
-    }
 
     function renderProntuario() {
       const pacFilter = norm(prontuarioFilterPatientSelect.value);
