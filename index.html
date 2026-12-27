@@ -1143,6 +1143,8 @@
         </div>
         <div class="form-full controls-row">
           <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button id="rxClearBtn" type="button" class="secondary">Limpar Campos</button>
         </div>
       </div>
@@ -1168,6 +1170,8 @@
           <button type="button" id="btnPacoteLjf" class="btn-pacote">⚡ PACOTE LJF (27 EXAMES)</button>
           <button type="button" id="btnAbrirProtocolos" class="btn-pacote" style="background:#0f766e;">🔍 SELECIONAR PACOTE / PROTOCOLO</button>
           <button type="button" id="exPrintBtn">Imprimir Exames (2 Vias)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button type="button" id="exClearBtn" class="secondary">Limpar Exames</button>
         </div>
       </div>
@@ -1231,6 +1235,8 @@
         </div>
         <div class="form-full controls-row">
           <button type="button" id="atPrintBtn">Imprimir Atestado (2 Vias)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button type="button" id="atClearBtn" class="secondary">Limpar Campos</button>
         </div>
       </div>
@@ -1321,6 +1327,8 @@
     const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
     const DOCTOR_WHATSAPP = "(84) 93300-3938";
+    const VIDAAS_URL = "https://assinar-com.vidaas.com.br/";
+    const CFM_PRESC_URL = "https://prescricaoeletronica.cfm.org.br/";
 
     const DOCTOR_LOGO_SVG = `
       <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
