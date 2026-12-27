@@ -428,7 +428,7 @@
     }
 
     .rx-sheet {
-      border: 2px solid #991b1b;
+      border: 2px solid #0f766e;
       border-radius: 6px;
       padding: 12px;
       background: #ffffff;
@@ -440,19 +440,42 @@
       font-size: 12px;
     }
 
+    .rx-sheet.especial {
+      border-color: #991b1b;
+    }
+
     .rx-header {
-      border-bottom: 1.5px solid #991b1b;
+      border-bottom: 1.5px solid #0f766e;
       padding-bottom: 6px;
       margin-bottom: 8px;
       text-align: center;
+      color: #0f3d5e;
+    }
+
+    .rx-sheet.especial .rx-header {
+      border-bottom-color: #991b1b;
       color: #991b1b;
+    }
+
+    .rx-logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .rx-logo-svg {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
     }
 
     .rx-header h3 {
       margin: 0;
-      font-size: 13px;
+      font-size: 13.5px;
       text-transform: uppercase;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.4px;
     }
 
     .rx-header p {
@@ -495,9 +518,13 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      border-top: 1px solid #991b1b;
+      border-top: 1px solid #0f766e;
       padding-top: 8px;
       font-size: 10.5px;
+    }
+
+    .rx-sheet.especial .rx-sign {
+      border-top-color: #991b1b;
     }
 
     .rx-sign-line {
@@ -800,7 +827,7 @@
         <div>
           <label for="rxModelSelect">Modelo de Receita</label>
           <select id="rxModelSelect">
-            <option value="simples">Receituário Simples (PSF — 2 Vias)</option>
+            <option value="simples">Receituário Simples (2 Vias)</option>
             <option value="especial">Receituário de Controle Especial (2 Vias)</option>
           </select>
         </div>
@@ -814,7 +841,7 @@
         </div>
         <div>
           <label for="rxAddressInput">Endereço</label>
-          <input id="rxAddressInput" type="text" placeholder="Ex.: FG" />
+          <input id="rxAddressInput" type="text" placeholder="Ex.: Frutuoso Gomes/RN" />
         </div>
         <div class="form-full">
           <label for="rxTextInput">Prescrição (edite livremente antes de imprimir)</label>
@@ -854,24 +881,25 @@
       }
     }
 
-    // Endpoints e chave embutidos diretamente no código (sem inputs visíveis na tela)
     const MODEL_NAME = "gemini-3.5-flash-lite";
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw9kqt30QHb7GCUg8vlvsHb4JyMTdy1LscHK4ryHuTdVsSEtW9yBcsQ3pf0WyfxH1QQ/exec";
     const DEFAULT_DERMATO_GAS_URL = "https://script.google.com/macros/s/AKfycbyeQ5-gq9TFWbqJm8p8jY6BxqbvRxTw2nRyRPKf80wmu3X6TSNec4CvDB8aIfoKPj_9/exec";
     const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
 
-    function getGasUrl() {
-      return DEFAULT_GAS_URL;
-    }
+    const DOCTOR_LOGO_SVG = `
+      <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M24 8h16v16h16v16H40v16H24V40H8V24h16z" fill="none" stroke="#0f766e" stroke-width="4" rx="5"/>
+        <path d="M22 18c-6 0-9 5-9 11 0 7 5 11 11 11" fill="none" stroke="#c26d1f" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M42 18c6 0 9 5 9 11 0 7-5 11-11 11" fill="none" stroke="#c26d1f" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="32" y1="15" x2="32" y2="50" stroke="#0f3d5e" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M25 24c4 3 10 3 14 0M25 33c4 3 10 3 14 0M26 42c3 2 9 2 12 0" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
 
-    function getDermatoGasUrl() {
-      return DEFAULT_DERMATO_GAS_URL;
-    }
-
-    function getGeminiKey() {
-      return DEFAULT_GEMINI_KEY;
-    }
+    function getGasUrl() { return DEFAULT_GAS_URL; }
+    function getDermatoGasUrl() { return DEFAULT_DERMATO_GAS_URL; }
+    function getGeminiKey() { return DEFAULT_GEMINI_KEY; }
 
     let medsData = [];
     let protocolsData = [];
@@ -1040,20 +1068,24 @@
 
     function buildRxCardHtml(model, viaLabel) {
       const paciente = escapeHtml(rxPatientInput.value.trim() || "____________________________");
-      const endereco = escapeHtml(rxAddressInput.value.trim() || "FG");
+      const endereco = escapeHtml(rxAddressInput.value.trim() || "Frutuoso Gomes/RN");
       const dataStr = escapeHtml(rxDateInput.value.trim() || nowFormatted());
       const corpo = escapeHtml(rxTextInput.value.trim() || "Prescrição em branco...");
 
       if (model === "especial") {
         return `
-          <div class="rx-sheet">
+          <div class="rx-sheet especial">
             <div>
               <div class="rx-via-tag">${escapeHtml(viaLabel)}</div>
               <div class="rx-header">
-                <h3>RECEITUÁRIO DE CONTROLE ESPECIAL</h3>
-                <p><strong>IDENTIFICAÇÃO DO EMITENTE</strong> — Secretaria Municipal de Saúde</p>
-                <p>Hospital Maternidade Severina Carlos de Andrade • CNPJ (MF) 08.349.052/0001-80</p>
-                <p>Rua José Carlos, 58 - Centro - Frutuoso Gomes/RN</p>
+                <div class="rx-logo-row">
+                  ${DOCTOR_LOGO_SVG}
+                  <div>
+                    <h3>Dr. Lucídio Jácome</h3>
+                    <p><strong>Clínico Geral &amp; Cirurgia • CRM 1675 • Telemedicina</strong></p>
+                  </div>
+                </div>
+                <p>RECEITUÁRIO DE CONTROLE ESPECIAL • Atendimento Médico Particular / Telemedicina</p>
               </div>
               <div class="rx-patient">
                 <div><strong>Paciente:</strong> ${paciente}</div>
@@ -1089,11 +1121,14 @@
         <div class="rx-sheet">
           <div>
             <div class="rx-header">
-              <h3>Prefeitura Municipal de Frutuoso Gomes</h3>
-              <p>Secretaria Municipal de Saúde</p>
-              <p>UNIDADE DE SAÚDE DA FAMÍLIA - PSF - FRUTUOSO GOMES/RN</p>
-              <p>Rua José Carlos, 84 - Centro - Frutuoso Gomes/RN • Fone: (84) 3394-0153</p>
-              <h3 style="margin-top:6px;">RECEITUÁRIO</h3>
+              <div class="rx-logo-row">
+                ${DOCTOR_LOGO_SVG}
+                <div>
+                  <h3>Dr. Lucídio Jácome</h3>
+                  <p><strong>Clínico Geral &amp; Cirurgia • CRM 1675 • Telemedicina</strong></p>
+                </div>
+              </div>
+              <p>RECEITUÁRIO MÉDICO • Atendimento Particular / Telemedicina</p>
             </div>
             <div class="rx-patient">
               <div><strong>Paciente:</strong> ${paciente}</div>
@@ -1104,7 +1139,7 @@
           <div>
             <div class="rx-sign">
               <span>Data: ${dataStr}</span>
-              <span class="rx-sign-line">Assinatura</span>
+              <span class="rx-sign-line">Dr. Lucídio Jácome • CRM 1675</span>
             </div>
           </div>
         </div>
@@ -1622,9 +1657,7 @@
 
     async function postToEndpoint(url, payload) {
       const rawUrl = String(url || "").trim();
-      if (!rawUrl) {
-        throw new Error("Endpoint não configurado.");
-      }
+      if (!rawUrl) throw new Error("Endpoint não configurado.");
       const resp = await fetch(rawUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1632,38 +1665,23 @@
       });
       const text = await resp.text();
       let json;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error(`Resposta não JSON do POST: ${text.slice(0, 120)}`);
-      }
-      if (json && json.ok === false) {
-        throw new Error(json.error || "Falha ao processar no Google Apps Script.");
-      }
+      try { json = JSON.parse(text); } catch { throw new Error(`Resposta não JSON do POST: ${text.slice(0, 120)}`); }
+      if (json && json.ok === false) throw new Error(json.error || "Falha ao processar no Google Apps Script.");
       return json;
     }
 
-    async function postGas(payload) {
-      return postToEndpoint(getGasUrl(), payload);
-    }
+    async function postGas(payload) { return postToEndpoint(getGasUrl(), payload); }
 
     async function loadConsultorio() {
       const rawUrl = getGasUrl();
       if (!rawUrl) return;
       const sep = rawUrl.includes("?") ? "&" : "?";
-      const resp = await fetch(`${rawUrl}${sep}action=consultorio_all&t=${Date.now()}`, {
-        method: "GET",
-        redirect: "follow"
-      });
-      const text = await resp.text();
-      const data = JSON.parse(text);
-      if (data && data.ok === false) {
-        throw new Error(data.error || "Erro ao carregar consultório.");
-      }
+      const resp = await fetch(`${rawUrl}${sep}action=consultorio_all&t=${Date.now()}`, { method: "GET", redirect: "follow" });
+      const data = JSON.parse(await resp.text());
+      if (data && data.ok === false) throw new Error(data.error || "Erro ao carregar consultório.");
       patientsData = Array.isArray(data.pacientes) ? data.pacientes : [];
       agendaData = Array.isArray(data.agendamentos) ? data.agendamentos : [];
       prontuarioData = Array.isArray(data.prontuario) ? data.prontuario : [];
-
       updateStats();
       populatePatientSelects();
       renderPatients();
@@ -1673,46 +1691,22 @@
 
     async function loadDatabase() {
       const rawUrl = getGasUrl();
-      if (!rawUrl) {
-        setStatus("Endpoint principal não configurado.", true);
-        return;
-      }
-
+      if (!rawUrl) { setStatus("Endpoint principal não configurado.", true); return; }
       const sep = rawUrl.includes("?") ? "&" : "?";
       const fetchUrl = `${rawUrl}${sep}action=all&t=${Date.now()}`;
-
       setStatus("Carregando dados da planilha...");
       syncAllBtn.disabled = true;
-
       try {
         const resp = await fetch(fetchUrl, { method: "GET", redirect: "follow" });
         const rawText = await resp.text();
-
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          throw new Error(`Resposta não é JSON válido: ${rawText.slice(0, 120)}`);
-        }
-
-        if (data && data.ok === false) {
-          throw new Error(data.error || "Falha reportada pelo Google Apps Script.");
-        }
-
+        try { data = JSON.parse(rawText); } catch { throw new Error(`Resposta não é JSON válido: ${rawText.slice(0, 120)}`); }
+        if (data && data.ok === false) throw new Error(data.error || "Falha reportada pelo Google Apps Script.");
         medsData = Array.isArray(data.meds) ? data.meds : [];
         protocolsData = Array.isArray(data.protocols) ? data.protocols : [];
-
-        try {
-          await loadConsultorio();
-        } catch {
-          updateStats();
-        }
-
+        try { await loadConsultorio(); } catch { updateStats(); }
         renderCurrentTab();
-
-        const uMeds = getUniqueMeds(medsData).length;
-        const uProts = getUniqueProtocols(protocolsData).length;
-        setStatus(`Planilha carregada: ${uMeds} medicamentos, ${uProts} protocolos/fórmulas e ${patientsData.length} pacientes.`);
+        setStatus(`Planilha carregada: ${getUniqueMeds(medsData).length} medicamentos, ${getUniqueProtocols(protocolsData).length} protocolos/fórmulas e ${patientsData.length} pacientes.`);
       } catch (err) {
         setStatus(`Erro ao carregar planilha: ${err.message}`, true);
       } finally {
@@ -1722,51 +1716,31 @@
 
     function readFilesAsBase64(fileList) {
       const files = Array.from(fileList || []).slice(0, 5);
-      return Promise.all(
-        files.map((file) =>
-          new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              const dataUrl = String(reader.result || "");
-              const base64 = dataUrl.split(",")[1] || "";
-              resolve({
-                mimeType: file.type || "image/jpeg",
-                base64,
-                dataUrl
-              });
-            };
-            reader.onerror = () => reject(new Error("Falha ao ler imagem."));
-            reader.readAsDataURL(file);
-          })
-        )
-      );
+      return Promise.all(files.map((file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          resolve({ mimeType: file.type || "image/jpeg", base64: dataUrl.split(",")[1] || "", dataUrl });
+        };
+        reader.onerror = () => reject(new Error("Falha ao ler imagem."));
+        reader.readAsDataURL(file);
+      })));
     }
 
     function stopCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach((t) => t.stop());
-        camStream = null;
-      }
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
       camModal.classList.remove("open");
     }
 
     openCamBtn.addEventListener("click", async () => {
-      if (dermatoPhotos.length >= 5) {
-        setStatus("Limite de 5 fotos por análise atingido.", true);
-        return;
-      }
+      if (dermatoPhotos.length >= 5) { setStatus("Limite de 5 fotos por análise atingido.", true); return; }
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: "environment" } },
-            audio: false
-          });
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
           camVideo.srcObject = camStream;
           camModal.classList.add("open");
           return;
-        } catch {
-          // Fallback para câmera nativa no celular/tablet
-        }
+        } catch {}
       }
       cameraNativeInput.click();
     });
@@ -1775,14 +1749,9 @@
       if (!camVideo.videoWidth) return;
       camCanvas.width = camVideo.videoWidth;
       camCanvas.height = camVideo.videoHeight;
-      const ctx = camCanvas.getContext("2d");
-      ctx.drawImage(camVideo, 0, 0);
+      camCanvas.getContext("2d").drawImage(camVideo, 0, 0);
       const dataUrl = camCanvas.toDataURL("image/jpeg", 0.85);
-      dermatoPhotos = dermatoPhotos.concat([{
-        mimeType: "image/jpeg",
-        base64: dataUrl.split(",")[1] || "",
-        dataUrl
-      }]).slice(0, 5);
+      dermatoPhotos = dermatoPhotos.concat([{ mimeType: "image/jpeg", base64: dataUrl.split(",")[1] || "", dataUrl }]).slice(0, 5);
       dermatoPreviewImg.src = dataUrl;
       dermatoPreviewImg.style.display = "block";
       clearPhotoBtn.style.display = "inline-flex";
@@ -1802,9 +1771,7 @@
         clearPhotoBtn.style.display = "inline-flex";
         cameraNativeInput.value = "";
         setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) pronta(s).`);
-      } catch (err) {
-        setStatus(err.message, true);
-      }
+      } catch (err) { setStatus(err.message, true); }
     });
 
     dermatoPhotoInput.addEventListener("change", async () => {
@@ -1817,9 +1784,7 @@
           clearPhotoBtn.style.display = "inline-flex";
           setStatus(`${dermatoPhotos.length} foto(s) dermatológica(s) carregada(s).`);
         }
-      } catch (err) {
-        setStatus(err.message, true);
-      }
+      } catch (err) { setStatus(err.message, true); }
     });
 
     clearPhotoBtn.addEventListener("click", () => {
@@ -1831,30 +1796,18 @@
       clearPhotoBtn.style.display = "none";
     });
 
-    openDermatoTgBtn.addEventListener("click", () => {
-      openExternalLink(getDermatoAppUrl());
-    });
-
+    openDermatoTgBtn.addEventListener("click", () => openExternalLink(getDermatoAppUrl()));
     syncAllBtn.addEventListener("click", loadDatabase);
 
     async function askDermato() {
       const dermatoUrl = getDermatoGasUrl();
-      if (!dermatoUrl) {
-        setStatus("Endpoint do Dermato não configurado.", true);
-        return;
-      }
-      if (!dermatoPhotos.length) {
-        setStatus("Selecione ou tire pelo menos uma foto dermatológica antes de analisar.", true);
-        return;
-      }
-
+      if (!dermatoUrl) { setStatus("Endpoint do Dermato não configurado.", true); return; }
+      if (!dermatoPhotos.length) { setStatus("Selecione ou tire pelo menos uma foto dermatológica antes de analisar.", true); return; }
       const contexto = promptInput.value.trim() || (activePatient ? `Paciente: ${activePatient.nome}. Alergias: ${activePatient.alergias || "N/I"}.` : "Não informado.");
-
       lastUserPrompt = `[DERMATO - ${dermatoPhotos.length} foto(s)] ${contexto}`;
       appendChat("user", lastUserPrompt);
       askDermatoBtn.disabled = true;
       setStatus("Enviando foto para o Dermato_bot (Manual de Dermato)...");
-
       try {
         const res = await postToEndpoint(dermatoUrl, {
           action: "dermato_analyze",
@@ -1868,100 +1821,55 @@
       } catch (err) {
         appendChat("ai", `Erro no Dermato_bot: ${err.message}`);
         setStatus(`Erro no Dermato_bot: ${err.message}`, true);
-      } finally {
-        askDermatoBtn.disabled = false;
-      }
+      } finally { askDermatoBtn.disabled = false; }
     }
 
     function buildSystemInstruction(mode) {
       const base = "Você é um assistente clínico de apoio à decisão médica em português. Seja objetivo, claro, seguro e destaque sinais de alarme (red flags) sempre que aplicável. Não substitui o julgamento clínico presencial.";
-      if (mode === "soap") {
-        return `${base} Organize a resposta em S (Subjetivo), O (Objetivo), A (Avaliação) e P (Plano), destacando Red Flags no final.`;
-      }
-      if (mode === "hipoteses") {
-        return `${base} Liste as principais hipóteses diagnósticas (prováveis e graves a descartar) e os exames complementares iniciais indicados.`;
-      }
-      if (mode === "conduta") {
-        return `${base} Estruture a conduta clínica inicial, medidas gerais, esquemas/posologias de referência quando aplicáveis e critérios de encaminhamento/internação.`;
-      }
+      if (mode === "soap") return `${base} Organize a resposta em S (Subjetivo), O (Objetivo), A (Avaliação) e P (Plano), destacando Red Flags no final.`;
+      if (mode === "hipoteses") return `${base} Liste as principais hipóteses diagnósticas (prováveis e graves a descartar) e os exames complementares iniciais indicados.`;
+      if (mode === "conduta") return `${base} Estruture a conduta clínica inicial, medidas gerais, esquemas/posologias de referência quando aplicáveis e critérios de encaminhamento/internação.`;
       return `${base} Redija orientações claras para o paciente e sinais de retorno imediato à emergência.`;
     }
 
     async function askGemini() {
       const apiKey = getGeminiKey();
       const userPrompt = promptInput.value.trim();
-
-      if (!apiKey) {
-        setStatus("Chave da IA não configurada.", true);
-        return;
-      }
-      if (!userPrompt && !dermatoPhotos.length) {
-        setStatus("Digite um caso clínico ou anexe uma foto antes de consultar a IA.", true);
-        return;
-      }
-
+      if (!apiKey) { setStatus("Chave da IA não configurada.", true); return; }
+      if (!userPrompt && !dermatoPhotos.length) { setStatus("Digite um caso clínico ou anexe uma foto antes de consultar a IA.", true); return; }
       const effectivePrompt = userPrompt || "Analise esta imagem clínica.";
       lastUserPrompt = effectivePrompt;
       appendChat("user", effectivePrompt);
       promptInput.value = "";
       askAiBtn.disabled = true;
       setStatus(`Consultando ${MODEL_NAME}...`);
-
       const parts = [{ text: effectivePrompt }];
       dermatoPhotos.forEach((img) => {
-        if (img.base64) {
-          parts.push({
-            inlineData: {
-              mimeType: img.mimeType || "image/jpeg",
-              data: img.base64
-            }
-          });
-        }
+        if (img.base64) parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.base64 } });
       });
-
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const resp = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: buildSystemInstruction(modeSelect.value) }]
-            },
-            contents: [{ role: "user", parts }]
-          })
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: buildSystemInstruction(modeSelect.value) }] }, contents: [{ role: "user", parts }] })
         });
-
         const data = await resp.json();
-        if (!resp.ok) {
-          throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
-        }
-
-        const replyText =
-          data?.candidates?.[0]?.content?.parts
-            ?.map((part) => part.text || "")
-            .join("")
-            .trim() || "Sem resposta textual retornada pelo modelo.";
-
+        if (!resp.ok) throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
+        const replyText = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim() || "Sem resposta textual retornada pelo modelo.";
         lastAiReply = replyText;
         appendChat("ai", replyText);
         setStatus(`Resposta gerada com ${MODEL_NAME}.`);
       } catch (err) {
         appendChat("ai", `Erro na consulta à IA: ${err.message}`);
         setStatus(`Erro na consulta à IA: ${err.message}`, true);
-      } finally {
-        askAiBtn.disabled = false;
-      }
+      } finally { askAiBtn.disabled = false; }
     }
 
     async function saveCurrentToProntuario() {
       const queixa = lastUserPrompt || promptInput.value.trim();
       const conduta = lastAiReply;
-      if (!queixa && !conduta) {
-        setStatus("Não há caso ou resposta da IA para salvar no prontuário.", true);
-        return;
-      }
-
+      if (!queixa && !conduta) { setStatus("Não há caso ou resposta da IA para salvar no prontuário.", true); return; }
       saveEvolucaoBtn.disabled = true;
       setStatus("Salvando evolução no prontuário...");
       try {
@@ -1976,11 +1884,8 @@
         });
         await loadConsultorio();
         setStatus("Evolução salva no Prontuário com sucesso.");
-      } catch (err) {
-        setStatus(`Erro ao salvar prontuário: ${err.message}`, true);
-      } finally {
-        saveEvolucaoBtn.disabled = false;
-      }
+      } catch (err) { setStatus(`Erro ao salvar prontuário: ${err.message}`, true); }
+      finally { saveEvolucaoBtn.disabled = false; }
     }
 
     patientForm.addEventListener("submit", async (e) => {
@@ -1999,26 +1904,16 @@
           comorbidades: pacComorbInput.value.trim(),
           observacoes: pacObsInput.value.trim()
         });
-        patientForm.reset();
-        pacIdInput.value = "";
+        patientForm.reset(); pacIdInput.value = "";
         patientFormTitle.textContent = "Cadastrar / Editar Paciente";
         await loadConsultorio();
         setStatus("Paciente salvo na planilha.");
-      } catch (err) {
-        setStatus(`Erro ao salvar paciente: ${err.message}`, true);
-      }
+      } catch (err) { setStatus(`Erro ao salvar paciente: ${err.message}`, true); }
     });
 
-    resetPatientBtn.addEventListener("click", () => {
-      patientForm.reset();
-      pacIdInput.value = "";
-      patientFormTitle.textContent = "Cadastrar / Editar Paciente";
-    });
-
+    resetPatientBtn.addEventListener("click", () => { patientForm.reset(); pacIdInput.value = ""; patientFormTitle.textContent = "Cadastrar / Editar Paciente"; });
     agPacienteSelect.addEventListener("change", () => {
-      const selectedId = agPacienteSelect.value;
-      if (!selectedId) return;
-      const found = patientsData.find((p) => String(p.id) === String(selectedId));
+      const found = patientsData.find((p) => String(p.id) === String(agPacienteSelect.value));
       if (found) agPacienteNomeInput.value = found.nome || "";
     });
 
@@ -2038,34 +1933,19 @@
           status: agStatusInput.value,
           motivo: agMotivoInput.value.trim()
         });
-        agendaForm.reset();
-        agIdInput.value = "";
+        agendaForm.reset(); agIdInput.value = "";
         await loadConsultorio();
         setStatus("Agendamento salvo na planilha.");
-      } catch (err) {
-        setStatus(`Erro ao salvar agendamento: ${err.message}`, true);
-      }
+      } catch (err) { setStatus(`Erro ao salvar agendamento: ${err.message}`, true); }
     });
 
-    resetAgendaBtn.addEventListener("click", () => {
-      agendaForm.reset();
-      agIdInput.value = "";
-    });
-
-    clearAgendaDateBtn.addEventListener("click", () => {
-      agendaFilterDateInput.value = "";
-      renderAgenda();
-    });
-
+    resetAgendaBtn.addEventListener("click", () => { agendaForm.reset(); agIdInput.value = ""; });
+    clearAgendaDateBtn.addEventListener("click", () => { agendaFilterDateInput.value = ""; renderAgenda(); });
     agendaFilterDateInput.addEventListener("change", renderAgenda);
     patientSearchInput.addEventListener("input", renderPatients);
     prontuarioFilterPatientSelect.addEventListener("change", renderProntuario);
     prontuarioSearchInput.addEventListener("input", renderProntuario);
-
-    clearActivePatientBtn.addEventListener("click", () => {
-      activePatient = null;
-      updateActivePatientUI();
-    });
+    clearActivePatientBtn.addEventListener("click", () => { activePatient = null; updateActivePatientUI(); });
 
     navButtons.ai.addEventListener("click", () => switchMainView("ai"));
     navButtons.patients.addEventListener("click", () => switchMainView("patients"));
@@ -2074,17 +1954,10 @@
     navButtons.rx.addEventListener("click", () => switchMainView("rx"));
 
     sendToRxBtn.addEventListener("click", () => {
-      if (activePatient && activePatient.nome) {
-        rxPatientInput.value = activePatient.nome;
-      }
-      if (!rxDateInput.value.trim()) {
-        rxDateInput.value = nowFormatted();
-      }
-      if (lastAiReply) {
-        rxTextInput.value = lastAiReply;
-      } else if (promptInput.value.trim()) {
-        rxTextInput.value = promptInput.value.trim();
-      }
+      if (activePatient && activePatient.nome) rxPatientInput.value = activePatient.nome;
+      if (!rxDateInput.value.trim()) rxDateInput.value = nowFormatted();
+      if (lastAiReply) rxTextInput.value = lastAiReply;
+      else if (promptInput.value.trim()) rxTextInput.value = promptInput.value.trim();
       switchMainView("rx");
     });
 
@@ -2093,42 +1966,21 @@
       el.addEventListener("change", renderRxPreview);
     });
 
-    rxPrintBtn.addEventListener("click", () => {
-      renderRxPreview();
-      window.print();
-    });
-
+    rxPrintBtn.addEventListener("click", () => { renderRxPreview(); window.print(); });
     rxClearBtn.addEventListener("click", () => {
       rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
-      rxAddressInput.value = "";
-      rxTextInput.value = "";
-      rxDateInput.value = nowFormatted();
+      rxAddressInput.value = ""; rxTextInput.value = ""; rxDateInput.value = nowFormatted();
       renderRxPreview();
     });
 
-    tabProtocolsBtn.addEventListener("click", () => {
-      activeTab = "protocols";
-      tabProtocolsBtn.classList.add("active");
-      tabMedsBtn.classList.remove("active");
-      renderCurrentTab();
-    });
-
-    tabMedsBtn.addEventListener("click", () => {
-      activeTab = "meds";
-      tabMedsBtn.classList.add("active");
-      tabProtocolsBtn.classList.remove("active");
-      renderCurrentTab();
-    });
+    tabProtocolsBtn.addEventListener("click", () => { activeTab = "protocols"; tabProtocolsBtn.classList.add("active"); tabMedsBtn.classList.remove("active"); renderCurrentTab(); });
+    tabMedsBtn.addEventListener("click", () => { activeTab = "meds"; tabMedsBtn.classList.add("active"); tabProtocolsBtn.classList.remove("active"); renderCurrentTab(); });
 
     searchInput.addEventListener("input", renderCurrentTab);
     askDermatoBtn.addEventListener("click", askDermato);
     askAiBtn.addEventListener("click", askGemini);
     saveEvolucaoBtn.addEventListener("click", saveCurrentToProntuario);
-    clearChatBtn.addEventListener("click", () => {
-      lastAiReply = "";
-      lastUserPrompt = "";
-      chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`;
-    });
+    clearChatBtn.addEventListener("click", () => { lastAiReply = ""; lastUserPrompt = ""; chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`; });
 
     rxDateInput.value = nowFormatted();
     updateStats();
