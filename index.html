@@ -414,6 +414,102 @@
       margin-bottom: 4px;
     }
 
+    /* Exames & Pacotes */
+    .grid-exames {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-exames {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-ex {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-ex {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+
+    .item-ex input {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    .btn-pacote {
+      background: #6f42c1;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-pacote:hover:not(:disabled) {
+      background: #5a32a3;
+    }
+
+    .modal-busca {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 70;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-busca.open {
+      display: flex;
+    }
+
+    .modal-busca-corpo {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 3px solid var(--primary);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .res-lista {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+      background: #fff;
+    }
+
+    .res-item {
+      padding: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    .res-item:hover {
+      background: #f0fdfa;
+    }
+
+    .res-item-pacote {
+      background: #fbf5ff;
+      border-left: 4px solid #6f42c1;
+    }
+
+    /* Receituário / Impressão */
     .rx-preview-wrap {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -506,6 +602,14 @@
       font-size: 12px;
       line-height: 1.5;
       margin-bottom: 10px;
+    }
+
+    .rx-exames-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 10.5px;
+      line-height: 1.45;
     }
 
     .rx-date {
@@ -631,12 +735,15 @@
     <button id="navAgendaBtn" type="button" class="nav-btn">Agendamentos</button>
     <button id="navProntuarioBtn" type="button" class="nav-btn">Prontuário</button>
     <button id="navRxBtn" type="button" class="nav-btn">Receituário</button>
+    <button id="navExamesBtn" type="button" class="nav-btn">Exames</button>
+    <button id="navAtestadoBtn" type="button" class="nav-btn">Atestado</button>
   </nav>
 
   <div class="status-banner">
     <div id="statusBox" class="status-box">Iniciando conexão com a planilha...</div>
   </div>
 
+  <!-- ABA IA CLÍNICA -->
   <section id="viewAi" class="view-section active" aria-label="IA Clínica e Base">
     <div class="grid-2">
       <div class="card">
@@ -692,6 +799,7 @@
     </div>
   </section>
 
+  <!-- ABA PACIENTES -->
   <section id="viewPatients" class="view-section" aria-label="Pacientes">
     <div class="grid-2">
       <div class="card">
@@ -742,6 +850,7 @@
     </div>
   </section>
 
+  <!-- ABA AGENDAMENTOS -->
   <section id="viewAgenda" class="view-section" aria-label="Agendamentos">
     <div class="grid-2">
       <div class="card">
@@ -806,6 +915,7 @@
     </div>
   </section>
 
+  <!-- ABA PRONTUÁRIO -->
   <section id="viewProntuario" class="view-section" aria-label="Prontuário">
     <div class="card">
       <h2>Histórico Clínico / Prontuário</h2>
@@ -820,6 +930,7 @@
     </div>
   </section>
 
+  <!-- ABA RECEITUÁRIO -->
   <section id="viewRx" class="view-section" aria-label="Receituário e Impressão">
     <div class="card">
       <h2>Receituário &amp; Impressão (2 Vias em Paisagem)</h2>
@@ -841,7 +952,7 @@
         </div>
         <div>
           <label for="rxAddressInput">Endereço</label>
-          <input id="rxAddressInput" type="text" placeholder="Ex.: Frutuoso Gomes/RN" />
+          <input id="rxAddressInput" type="text" placeholder="Endereço do paciente" />
         </div>
         <div class="form-full">
           <label for="rxTextInput">Prescrição (edite livremente antes de imprimir)</label>
@@ -857,6 +968,105 @@
     </div>
   </section>
 
+  <!-- ABA EXAMES / LABORATÓRIO -->
+  <section id="viewExames" class="view-section" aria-label="Solicitação de Exames e Protocolos">
+    <div class="card">
+      <h2>Solicitação de Exames &amp; Protocolos Laboratoriais</h2>
+      <div class="form-grid">
+        <div>
+          <label for="exPatientInput">Paciente</label>
+          <input id="exPatientInput" type="text" placeholder="Nome do paciente" />
+        </div>
+        <div>
+          <label for="exAddressInput">Endereço</label>
+          <input id="exAddressInput" type="text" placeholder="Endereço do paciente" />
+        </div>
+        <div class="form-full controls-row" style="margin-top:2px;">
+          <button type="button" id="btnPacoteLjf" class="btn-pacote">⚡ PACOTE LJF (27 EXAMES)</button>
+          <button type="button" id="btnAbrirProtocolos" class="btn-pacote" style="background:#0f766e;">🔍 SELECIONAR PACOTE / PROTOCOLO</button>
+          <button type="button" id="exPrintBtn">Imprimir Exames (2 Vias)</button>
+          <button type="button" id="exClearBtn" class="secondary">Limpar Exames</button>
+        </div>
+      </div>
+
+      <div class="grid-exames" id="gridExInputs"></div>
+
+      <div style="margin-top:10px;">
+        <label for="indClinicaInput">Indicação Clínica</label>
+        <input id="indClinicaInput" type="text" placeholder="Ex.: Avaliação clínica de rotina e controle laboratorial..." />
+      </div>
+
+      <div id="exPreviewWrap" class="rx-preview-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ABA ATESTADO MÉDICO -->
+  <section id="viewAtestado" class="view-section" aria-label="Atestado Médico">
+    <div class="card">
+      <h2>Atestado Médico (2 Vias em Paisagem)</h2>
+      <div class="form-grid">
+        <div>
+          <label for="atPatientInput">Paciente</label>
+          <input id="atPatientInput" type="text" placeholder="Nome do paciente" />
+        </div>
+        <div>
+          <label for="atAddressInput">Endereço</label>
+          <input id="atAddressInput" type="text" placeholder="Endereço do paciente" />
+        </div>
+        <div>
+          <label for="atMotivoSelect">Motivo rápido</label>
+          <select id="atMotivoSelect">
+            <option value="">Escolha o motivo...</option>
+            <option value="necessita de repouso por motivo de doença">Trabalho / Doença</option>
+            <option value="esteve sob cuidados médicos, necessitando de acompanhante">Acompanhante</option>
+            <option value="faz uso contínuo de fraldas geriátricas por incontinência">Fraldas geriátricas</option>
+            <option value="apresenta condições de lucidez e sanidade física/mental">Sanidade / Lucidez</option>
+          </select>
+        </div>
+        <div>
+          <label for="atPrazoSelect">Prazo rápido</label>
+          <select id="atPrazoSelect">
+            <option value="">Prazo...</option>
+            <option value="01 (um) dia">01 dia</option>
+            <option value="03 (três) dias">03 dias</option>
+            <option value="05 (cinco) dias">05 dias</option>
+            <option value="10 (dez) dias">10 dias</option>
+            <option value="15 (quinze) dias">15 dias</option>
+          </select>
+        </div>
+        <div>
+          <label for="atCidInput">CID (opcional)</label>
+          <input id="atCidInput" type="text" placeholder="Ex.: J00, M54.5" />
+        </div>
+        <div>
+          <label for="atDataInput">Data (branco = hoje)</label>
+          <input id="atDataInput" type="text" placeholder="Ex.: 27/12/2026" />
+        </div>
+        <div class="form-full">
+          <label for="atTextoInput">Corpo do atestado</label>
+          <textarea id="atTextoInput" rows="5" placeholder="Atesto para os devidos fins que..."></textarea>
+        </div>
+        <div class="form-full controls-row">
+          <button type="button" id="atPrintBtn">Imprimir Atestado (2 Vias)</button>
+          <button type="button" id="atClearBtn" class="secondary">Limpar Campos</button>
+        </div>
+      </div>
+
+      <div id="atPreviewWrap" class="rx-preview-wrap"></div>
+    </div>
+  </section>
+
+  <!-- MODAL BUSCA PROTOCOLOS / EXAMES -->
+  <div id="modalExames" class="modal-busca" role="dialog" aria-label="Buscar protocolos e exames">
+    <div class="modal-busca-corpo">
+      <h3 style="margin:0 0 8px; color:var(--primary);">Protocolos Clínicos e Exames</h3>
+      <input id="modalExIn" type="search" placeholder="Digite o protocolo (ex.: Pré-Natal, HAS, Febre, DM) ou exame..." />
+      <div id="modalExRes" class="res-lista"></div>
+      <button type="button" id="closeModalExBtn" class="secondary" style="margin-top:8px;">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÂMERA -->
   <div id="camModal" class="modal-camera" role="dialog" aria-label="Câmera dermatológica">
     <div class="modal-box">
       <video id="camVideo" autoplay playsinline></video>
@@ -886,6 +1096,7 @@
     const DEFAULT_DERMATO_GAS_URL = "https://script.google.com/macros/s/AKfycbyeQ5-gq9TFWbqJm8p8jY6BxqbvRxTw2nRyRPKf80wmu3X6TSNec4CvDB8aIfoKPj_9/exec";
     const DEFAULT_DERMATO_APP_URL = `${DEFAULT_DERMATO_GAS_URL}?view=app`;
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Ia7IGpjDSZY1G3CHMQw9NxR6EVDEOj7nJiidRiV5bjyQ";
+    const DOCTOR_WHATSAPP = "(84) 93300-3938";
 
     const DOCTOR_LOGO_SVG = `
       <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
@@ -896,6 +1107,216 @@
         <path d="M25 24c4 3 10 3 14 0M25 33c4 3 10 3 14 0M26 42c3 2 9 2 12 0" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
       </svg>
     `;
+
+    // Pacotes clínicos e exames do RB 194
+    const PACOTES_CLINICOS = [
+      {
+        n: "PACOTE LJF (27 EXAMES COMPLETOS)",
+        ind: "Avaliação clínica de rotina e controle laboratorial amplo",
+        lista: [
+          "Glicemia de Jejum", "Colesterol T e frações", "Triglicerídeos", "Ureia e Creatinina",
+          "TGO e TGP", "Gama GT", "Bilirrubinas T e frações", "T4", "TSH",
+          "Hemoglobina Glicada", "Cálcio", "Vitamina D", "Ferro", "Ferritina",
+          "Sódio", "Potássio", "Magnésio", "Ácido Úrico", "Fosfatase Alcalina",
+          "Proteínas T e frações", "Proteína C Reativa", "Fator Reumatóide", "Anti-CCP",
+          "VSH", "Vit B12", "Albumina", "CPK"
+        ]
+      },
+      {
+        n: "FEBRE DE ORIGEM OBSCURA (FOD) - 1ª E 2ª ESCOLHA",
+        ind: "Investigação diagnóstica de Febre de Origem Indeterminada (FOD)",
+        lista: [
+          "Hemograma Completo com Plaquetas", "PCR", "VSG / VSH", "Fator Reumatoide (FR)",
+          "FAN (ANA)", "ANCA", "Complemento C3 e C4", "Tempo de Protrombina (TP) e TTPa",
+          "Eletroforese de Proteínas (Proteinograma)", "Sorologias: CMV, EBV, Toxoplasmose",
+          "Sorologias Hepatites (VHA, VHB, VHC)", "Anti-HIV 1 e 2", "VDRL (T. pallidum)",
+          "Urina com Sedimento (EAS)", "Urocultura com Antibiograma", "Hemoculturas (3 amostras)",
+          "Morfologia de Sangue Periférico", "Coprocultura e Parasitológico de Fezes (PPF)",
+          "PPD (Mantoux)", "Pesquisa de BAAR no Escarro e Urina", "RX de Tórax PA e Perfil"
+        ]
+      },
+      {
+        n: "PRÉ-NATAL COMPLETO",
+        ind: "Acompanhamento e controle pré-natal",
+        lista: [
+          "Hemograma Completo", "Urina com Sedimento (EAS)", "Classificação ABO-Rh",
+          "Glicemia de Jejum", "TOTG 75g", "Ureia e Creatinina", "Contagem de Plaquetas",
+          "Coombs Indireto", "Tipagem Sanguínea do Pai", "Toxoplasmose IgG e IgM",
+          "Anti-HIV 1 e 2", "Citomegalovírus IgG e IgM", "HBsAg", "VDRL",
+          "T4 Livre e TSH", "Urocultura com Antibiograma"
+        ]
+      },
+      {
+        n: "DIABETES MELLITUS (DM) - CONTROLE E RASTREAMENTO",
+        ind: "Controle metabólico e rastreamento de complicações do Diabetes Mellitus",
+        lista: [
+          "Hemograma Completo", "Glicemia de Jejum", "Hemoglobina Glicada (HbA1c)",
+          "Microalbuminúria", "Colesterol Total e Frações (HDL, LDL, VLDL)", "Triglicerídeos",
+          "Ureia e Creatinina", "Ácido Úrico", "Cálcio Sérico", "Sódio e Potássio",
+          "Magnésio Sérico", "TSH", "Tempo de Protrombina (TP)", "TTPa"
+        ]
+      },
+      {
+        n: "DIABETES GESTACIONAL (DM GESTAÇÃO)",
+        ind: "Rastreamento / Diagnóstico de Diabetes Gestacional (24ª a 28ª semana)",
+        lista: [
+          "Glicemia de Jejum", "Teste de Tolerância Oral à Glicose (TOTG 75g)", "Hemoglobina Glicada", "Sumário de Urina (EAS)"
+        ]
+      },
+      {
+        n: "HIPERTENSÃO ARTERIAL SISTÊMICA (HAS)",
+        ind: "Avaliação laboratorial inicial e estratificação de risco na Hipertensão Arterial",
+        lista: [
+          "Hemograma Completo", "Glicemia de Jejum", "T4 Livre e TSH",
+          "Sódio e Potássio", "Cloro e Magnésio", "Ureia e Creatinina",
+          "Colesterol Total e Frações", "Triglicérides", "Ácido Úrico",
+          "Sumário de Urina (EAS)", "Eletrocardiograma (ECG)", "Ecocardiograma Transtorácico"
+        ]
+      },
+      {
+        n: "INSUFICIÊNCIA CARDÍACA (ICC)",
+        ind: "Avaliação clínica e estadiamento de Insuficiência Cardíaca Congestiva",
+        lista: [
+          "Hemograma Completo", "Ureia e Creatinina", "Sódio e Potássio",
+          "TGO e TGP", "Tempo de Protrombina (TP/INR)", "Glicemia de Jejum",
+          "Triglicerídeos", "Colesterol Total e Frações", "BNP / NT-proBNP", "Ecocardiograma"
+        ]
+      },
+      {
+        n: "RISCO CIRÚRGICO / PRÉ-OPERATÓRIO",
+        ind: "Avaliação de Risco Cirúrgico Pré-Operatório",
+        lista: [
+          "Hemograma Completo", "Urina com Sedimento (EAS)", "Classificação ABO-Rh",
+          "Glicemia de Jejum", "Ureia e Creatinina", "Tempo de Coagulação e Sangramento (TC e TS)",
+          "Tempo de Protrombina (TP)", "TTPA", "Contagem de Plaquetas", "Risco Cirúrgico Cardiológico"
+        ]
+      },
+      {
+        n: "HEPATITES VIRAIS (PAINEL SOROLÓGICO)",
+        ind: "Investigação diagnóstica e estadiamento de Hepatites Virais",
+        lista: [
+          "Anti-HAV IgM e IgG", "HBsAg", "Anti-HBs", "Anti-HBc Total (IgG) e IgM",
+          "HBV-DNA Quantitativo", "Anti-HCV", "TGO e TGP", "Bilirrubinas Total e Frações", "Gama GT"
+        ]
+      },
+      {
+        n: "DOENÇAS HEPÁTICAS / HEPATOPATIAS",
+        ind: "Avaliação da função hepática, biliar e pancreática",
+        lista: [
+          "Bilirrubina Total e Frações", "TGO (AST)", "TGP (ALT)", "Fosfatase Alcalina",
+          "Gama-GT", "Proteínas Totais e Frações", "Tempo de Atividade de Protrombina (TAP)",
+          "Amilase Sérica", "Exame Parcial de Urina (EAS)"
+        ]
+      },
+      {
+        n: "LINFONODOMEGALIA / GÂNGLIOS A ESCLARECER",
+        ind: "Investigação diagnóstica de Linfonodomegalia / Adenomegalia",
+        lista: [
+          "Hemograma Completo com Plaquetas", "Toxoplasmose IgG e IgM",
+          "Citomegalovírus (CMV) IgG e IgM", "Sorologia Epstein-Barr (EBV)",
+          "Rubéola IgG e IgM", "Anti-HIV 1 e 2", "LDH (Desidrogenase Láctica)", "Beta-2 Microglobulina"
+        ]
+      },
+      {
+        n: "LÚPUS ERITEMATOSO SISTÊMICO (LES)",
+        ind: "Investigação diagnóstica e atividade de Lúpus Eritematoso Sistêmico",
+        lista: [
+          "FAN (Fator Antinuclear)", "Anti-SSA (Ro)", "Anti-SSB (La)", "Anti-dsDNA",
+          "Complemento C3 e C4", "Fator Reumatoide", "VHS / VSH", "PCR", "Urina com Sedimento (EAS)"
+        ]
+      },
+      {
+        n: "HIPOTIREOIDISMO (DIAGNÓSTICO E AUTOIMUNIDADE)",
+        ind: "Investigação de Hipotireoidismo e Tireoidite Autoimune (Hashimoto)",
+        lista: [
+          "TSH", "T4 Livre", "T3 Livre",
+          "Anti-TPO (Autoanticorpo Anti-Tireoperoxidase)", "Anti-Tireoglobulina"
+        ]
+      },
+      {
+        n: "HIPERTIREOIDISMO (INVESTIGAÇÃO)",
+        ind: "Investigação diagnóstica de Hipertireoidismo / Doença de Graves",
+        lista: [
+          "TSH", "T4 Livre", "T3 Total e Livre", "TRAb (Anticorpo Anti-Receptor de TSH)",
+          "Cintilografia Nuclear da Tireoide com Captação"
+        ]
+      },
+      {
+        n: "HIPOPARATIREOIDISMO",
+        ind: "Investigação laboratorial de Hipoparatireoidismo",
+        lista: [
+          "Cálcio Total e Iônico", "PTH (Paratormônio Intacto)", "Creatinina Sérica",
+          "Fósforo Sérico", "Magnésio Sérico", "Potássio Sérico", "25-OH-Vitamina D"
+        ]
+      },
+      {
+        n: "HIPERPARATIREOIDISMO",
+        ind: "Investigação diagnóstica de Hiperparatireoidismo e Hipercalcemia",
+        lista: [
+          "Cálcio Total e Cálcio Iônico", "PTH (Paratormônio Intacto)", "Creatinina Sérica",
+          "Fósforo Sérico", "Fosfatase Alcalina", "PTH-rP (Peptídeo Relacionado ao PTH)", "Calciúria de 24 horas"
+        ]
+      },
+      {
+        n: "SUSPEITA DE HEPATOCARCINOMA (CA DE FÍGADO)",
+        ind: "Rastreamento e diagnóstico de Carcinoma Hepatocelular (CHC)",
+        lista: [
+          "Alfa-Fetoproteína (AFP)", "USG de Abdome Total", "TGO e TGP", "Gama GT", "Fosfatase Alcalina"
+        ]
+      },
+      {
+        n: "CA DE CÓLON E RETO (RASTREAMENTO)",
+        ind: "Rastreamento de Câncer Colorretal",
+        lista: [
+          "Pesquisa de Sangue Oculto nas Fezes (3 amostras)", "CEA (Antígeno Carcinoembrionário)",
+          "Hemograma Completo", "Colonoscopia com Biópsia"
+        ]
+      },
+      {
+        n: "CA DE OVÁRIO (MASSA ANEXIAL / >55 ANOS)",
+        ind: "Investigação de Massa Anexial e Marcadores de Câncer de Ovário",
+        lista: [
+          "CA-125", "CEA (Antígeno Carcinoembrionário)", "CA 19-9", "USG Transvaginal com Doppler", "Alfa-Fetoproteína"
+        ]
+      },
+      {
+        n: "DENGUE (SOROLOGIA / CONTROLE)",
+        ind: "Diagnóstico e monitorização hemodinâmica de Dengue",
+        lista: [
+          "Sorologia para Dengue IgM e IgG (a partir do 6º dia)", "Antígeno NS1 da Dengue",
+          "Hemograma Completo com Contagem de Plaquetas", "Hematócrito Seriado", "TGO e TGP"
+        ]
+      },
+      {
+        n: "HERPES SIMPLEX (HSV-1 E HSV-2)",
+        ind: "Diagnóstico sorológico de Herpes Simplex",
+        lista: [
+          "Anticorpos Anti-HSV 1 (IgG e IgM)", "Anticorpos Anti-HSV 2 (IgG e IgM)"
+        ]
+      },
+      {
+        n: "PORFIRIA (DOR ABDOMINAL A ESCLARECER)",
+        ind: "Investigação de Porfiria Aguda Intermitente em dor abdominal obscura",
+        lista: [
+          "Dosagem de Porfobilinogênio (PBG) Urinário", "Dosagem de Ácido Delta-Aminolevulínico (ALA) Urinário",
+          "Porfirinas Totais Urinárias e Plasmáticas"
+        ]
+      }
+    ];
+
+    const EXAMES_INDIVIDUAIS = [
+      "HEMOGRAMA COMPLETO", "PLAQUETAS", "COLESTEROL TOTAL C-HDL E LDL", "TRIGLICÉRIDES",
+      "URÉIA", "CREATININA", "TGO E TGP", "GAMA GT", "BILIRRUBINA TOTAL, DIRETA E INDIRETA",
+      "T4 E TSH", "PSA TOTAL E LIVRE", "HEMOGLOBINA GLICADA", "CÁLCIO", "VITAMINA D",
+      "FERRO", "FERRITINA", "SÓDIO", "POTÁSSIO", "MAGNÉSIO", "FOSFATASE ALCALINA",
+      "ÁCIDO ÚRICO", "PROTEÍNAS TOTAIS", "ALBUMINA", "GLOBULINA", "INSULINA",
+      "PROTEÍNA C REATIVA", "CA 19-9", "ALFA FETO PROTEÍNA", "CEA - ANTÍGENO CARCINO-EMBRIONÁRIO",
+      "GLICEMIA DE JEJUM", "CREATINOFOSFOQUINASE (CPK)", "FÓSFORO", "FAN - FATOR ANTINUCLEAR",
+      "TESTOSTERONA TOTAL E LIVRE", "PROLACTINA", "V.S.H", "FATOR REUMATOIDE", "VIT B12",
+      "TROPONINA", "USG: ( ) TRANSVAGINAL ( ) APARELHO URINÁRIO ( ) ABDOME TOTAL",
+      "RAIOS X DE", "TOMOGRAFIA COMPUTADORIZADA (TC) DE", "RESSONÂNCIA MAGNÉTICA (RM) DE",
+      "MAMOGRAFIA BILATERAL", "DENSITOMETRIA ÓSSEA"
+    ];
 
     function getGasUrl() { return DEFAULT_GAS_URL; }
     function getDermatoGasUrl() { return DEFAULT_DERMATO_GAS_URL; }
@@ -912,6 +1333,7 @@
     let lastUserPrompt = "";
     let dermatoPhotos = [];
     let camStream = null;
+    let modalExAlvo = 1;
 
     const openDermatoTgBtn = document.getElementById("openDermatoTgBtn");
     const syncAllBtn = document.getElementById("syncAllBtn");
@@ -923,14 +1345,18 @@
       patients: document.getElementById("navPatientsBtn"),
       agenda: document.getElementById("navAgendaBtn"),
       prontuario: document.getElementById("navProntuarioBtn"),
-      rx: document.getElementById("navRxBtn")
+      rx: document.getElementById("navRxBtn"),
+      exames: document.getElementById("navExamesBtn"),
+      atestado: document.getElementById("navAtestadoBtn")
     };
     const views = {
       ai: document.getElementById("viewAi"),
       patients: document.getElementById("viewPatients"),
       agenda: document.getElementById("viewAgenda"),
       prontuario: document.getElementById("viewProntuario"),
-      rx: document.getElementById("viewRx")
+      rx: document.getElementById("viewRx"),
+      exames: document.getElementById("viewExames"),
+      atestado: document.getElementById("viewAtestado")
     };
 
     const activePatientBanner = document.getElementById("activePatientBanner");
@@ -1004,6 +1430,33 @@
     const rxPrintBtn = document.getElementById("rxPrintBtn");
     const rxClearBtn = document.getElementById("rxClearBtn");
     const rxPreviewWrap = document.getElementById("rxPreviewWrap");
+
+    const exPatientInput = document.getElementById("exPatientInput");
+    const exAddressInput = document.getElementById("exAddressInput");
+    const indClinicaInput = document.getElementById("indClinicaInput");
+    const gridExInputs = document.getElementById("gridExInputs");
+    const btnPacoteLjf = document.getElementById("btnPacoteLjf");
+    const btnAbrirProtocolos = document.getElementById("btnAbrirProtocolos");
+    const exPrintBtn = document.getElementById("exPrintBtn");
+    const exClearBtn = document.getElementById("exClearBtn");
+    const exPreviewWrap = document.getElementById("exPreviewWrap");
+
+    const modalExames = document.getElementById("modalExames");
+    const modalExIn = document.getElementById("modalExIn");
+    const modalExRes = document.getElementById("modalExRes");
+    const closeModalExBtn = document.getElementById("closeModalExBtn");
+
+    const atPatientInput = document.getElementById("atPatientInput");
+    const atAddressInput = document.getElementById("atAddressInput");
+    const atMotivoSelect = document.getElementById("atMotivoSelect");
+    const atPrazoSelect = document.getElementById("atPrazoSelect");
+    const atCidInput = document.getElementById("atCidInput");
+    const atDataInput = document.getElementById("atDataInput");
+    const atTextoInput = document.getElementById("atTextoInput");
+    const atPrintBtn = document.getElementById("atPrintBtn");
+    const atClearBtn = document.getElementById("atClearBtn");
+    const atPreviewWrap = document.getElementById("atPreviewWrap");
+
     const printArea = document.getElementById("printArea");
 
     function openExternalLink(url) {
@@ -1064,11 +1517,29 @@
         navButtons[k].classList.toggle("active", k === viewKey);
       });
       if (viewKey === "rx") renderRxPreview();
+      if (viewKey === "exames") renderExamesPreview();
+      if (viewKey === "atestado") renderAtestadoPreview();
+    }
+
+    function buildDocHeader(subtitulo) {
+      return `
+        <div class="rx-header">
+          <div class="rx-logo-row">
+            ${DOCTOR_LOGO_SVG}
+            <div>
+              <h3>Dr. Lucídio Jácome</h3>
+              <p><strong>Clínico Geral &amp; Cirurgia • CRM 1675 • Telemedicina</strong></p>
+              <p><strong>WhatsApp: ${DOCTOR_WHATSAPP}</strong></p>
+            </div>
+          </div>
+          <p>${escapeHtml(subtitulo)}</p>
+        </div>
+      `;
     }
 
     function buildRxCardHtml(model, viaLabel) {
       const paciente = escapeHtml(rxPatientInput.value.trim() || "____________________________");
-      const endereco = escapeHtml(rxAddressInput.value.trim() || "Frutuoso Gomes/RN");
+      const endereco = escapeHtml(rxAddressInput.value.trim());
       const dataStr = escapeHtml(rxDateInput.value.trim() || nowFormatted());
       const corpo = escapeHtml(rxTextInput.value.trim() || "Prescrição em branco...");
 
@@ -1077,19 +1548,10 @@
           <div class="rx-sheet especial">
             <div>
               <div class="rx-via-tag">${escapeHtml(viaLabel)}</div>
-              <div class="rx-header">
-                <div class="rx-logo-row">
-                  ${DOCTOR_LOGO_SVG}
-                  <div>
-                    <h3>Dr. Lucídio Jácome</h3>
-                    <p><strong>Clínico Geral &amp; Cirurgia • CRM 1675 • Telemedicina</strong></p>
-                  </div>
-                </div>
-                <p>RECEITUÁRIO DE CONTROLE ESPECIAL • Atendimento Médico Particular / Telemedicina</p>
-              </div>
+              ${buildDocHeader("RECEITUÁRIO DE CONTROLE ESPECIAL • Atendimento Particular / Telemedicina")}
               <div class="rx-patient">
                 <div><strong>Paciente:</strong> ${paciente}</div>
-                <div><strong>Endereço:</strong> ${endereco}</div>
+                ${endereco ? `<div><strong>Endereço:</strong> ${endereco}</div>` : `<div><strong>Endereço:</strong> ____________________________</div>`}
               </div>
               <div class="rx-body"><strong>Prescrição:</strong>\n${corpo}</div>
             </div>
@@ -1120,19 +1582,10 @@
       return `
         <div class="rx-sheet">
           <div>
-            <div class="rx-header">
-              <div class="rx-logo-row">
-                ${DOCTOR_LOGO_SVG}
-                <div>
-                  <h3>Dr. Lucídio Jácome</h3>
-                  <p><strong>Clínico Geral &amp; Cirurgia • CRM 1675 • Telemedicina</strong></p>
-                </div>
-              </div>
-              <p>RECEITUÁRIO MÉDICO • Atendimento Particular / Telemedicina</p>
-            </div>
+            ${buildDocHeader("RECEITUÁRIO MÉDICO • Atendimento Particular / Telemedicina")}
             <div class="rx-patient">
               <div><strong>Paciente:</strong> ${paciente}</div>
-              <div><strong>Endereço:</strong> ${endereco}</div>
+              ${endereco ? `<div><strong>Endereço:</strong> ${endereco}</div>` : `<div><strong>Endereço:</strong> ____________________________</div>`}
             </div>
             <div class="rx-body">${corpo}</div>
           </div>
@@ -1153,6 +1606,145 @@
         : buildRxCardHtml("simples", "1ª Via") + buildRxCardHtml("simples", "2ª Via");
       rxPreviewWrap.innerHTML = html;
       printArea.innerHTML = html;
+    }
+
+    // EXAMES
+    function initExamesGrid() {
+      let col1 = '<div class="col-ex">';
+      let col2 = '<div class="col-ex">';
+      for (let i = 1; i <= 14; i++) {
+        col1 += `<div class="item-ex"><b>${i}.</b> <input type="text" id="ex${i}" /> <button type="button" class="secondary insert-btn" onclick="abrirModalExame(${i})">🔍</button></div>`;
+      }
+      for (let i = 15; i <= 28; i++) {
+        col2 += `<div class="item-ex"><b>${i}.</b> <input type="text" id="ex${i}" /> <button type="button" class="secondary insert-btn" onclick="abrirModalExame(${i})">🔍</button></div>`;
+      }
+      gridExInputs.innerHTML = col1 + '</div>' + col2 + '</div>';
+      for (let i = 1; i <= 28; i++) {
+        const el = document.getElementById("ex" + i);
+        if (el) el.addEventListener("input", renderExamesPreview);
+      }
+    }
+
+    function aplicarPacoteExames(pacote) {
+      for (let i = 1; i <= 28; i++) {
+        const el = document.getElementById("ex" + i);
+        if (el) el.value = (pacote.lista && pacote.lista[i - 1]) ? pacote.lista[i - 1] : "";
+      }
+      if (pacote.ind) indClinicaInput.value = pacote.ind;
+      renderExamesPreview();
+    }
+
+    function abrirModalExame(alvo = 1) {
+      modalExAlvo = alvo;
+      modalExIn.value = "";
+      modalExames.classList.add("open");
+      filtrarModalExames();
+      setTimeout(() => modalExIn.focus(), 60);
+    }
+
+    function filtrarModalExames() {
+      const q = norm(modalExIn.value);
+      let html = "";
+      const pacs = PACOTES_CLINICOS.filter((p) => !q || norm(p.n + " " + p.ind + " " + p.lista.join(" ")).includes(q));
+      pacs.forEach((p, idx) => {
+        html += `<div class="res-item res-item-pacote" onclick="selecionarPacotePorIndice(${PACOTES_CLINICOS.indexOf(p)})">
+          <b style="color:#4a148c;">⚡ PROTOCOLO: ${escapeHtml(p.n)}</b><br>
+          <small style="color:#333;"><b>Indicação:</b> ${escapeHtml(p.ind)}</small><br>
+          <small style="color:#666;">${escapeHtml(p.lista.slice(0, 6).join(", "))}...</small>
+        </div>`;
+      });
+      const exs = EXAMES_INDIVIDUAIS.filter((e) => !q || norm(e).includes(q));
+      exs.forEach((ex) => {
+        const safe = ex.replace(/'/g, "&apos;");
+        html += `<div class="res-item" onclick="selecionarExameUnico('${safe}')"><b>${escapeHtml(ex)}</b></div>`;
+      });
+      modalExRes.innerHTML = html || `<div style="padding:12px; color:#64748b;">Nenhum protocolo ou exame encontrado.</div>`;
+    }
+
+    window.abrirModalExame = abrirModalExame;
+    window.selecionarPacotePorIndice = function(idx) {
+      if (PACOTES_CLINICOS[idx]) aplicarPacoteExames(PACOTES_CLINICOS[idx]);
+      modalExames.classList.remove("open");
+    };
+    window.selecionarExameUnico = function(nome) {
+      const el = document.getElementById("ex" + modalExAlvo);
+      if (el) el.value = nome;
+      modalExames.classList.remove("open");
+      renderExamesPreview();
+    };
+
+    function buildExamesCardHtml() {
+      const paciente = escapeHtml(exPatientInput.value.trim() || "____________________________");
+      const endereco = escapeHtml(exAddressInput.value.trim());
+      const dataStr = escapeHtml(nowFormatted());
+      const ind = escapeHtml(indClinicaInput.value.trim());
+      let c1 = "", c2 = "";
+      for (let i = 1; i <= 14; i++) {
+        const el = document.getElementById("ex" + i);
+        if (el && el.value.trim()) c1 += `<div>${i}. ${escapeHtml(el.value.trim().toUpperCase())}</div>`;
+      }
+      for (let i = 15; i <= 28; i++) {
+        const el = document.getElementById("ex" + i);
+        if (el && el.value.trim()) c2 += `<div>${i}. ${escapeHtml(el.value.trim().toUpperCase())}</div>`;
+      }
+      return `
+        <div class="rx-sheet">
+          <div>
+            ${buildDocHeader("SOLICITAÇÃO DE EXAMES • Atendimento Particular / Telemedicina")}
+            <div class="rx-patient">
+              <div><strong>Paciente:</strong> ${paciente}</div>
+              ${endereco ? `<div><strong>Endereço:</strong> ${endereco}</div>` : `<div><strong>Endereço:</strong> ____________________________</div>`}
+            </div>
+            <div class="rx-exames-grid"><div>${c1}</div><div>${c2}</div></div>
+            ${ind ? `<div style="margin-top:10px; font-size:10.5px;"><strong>INDICAÇÃO CLÍNICA:</strong> ${ind.toUpperCase()}</div>` : ""}
+          </div>
+          <div>
+            <div class="rx-sign">
+              <span>Data: ${dataStr}</span>
+              <span class="rx-sign-line">Dr. Lucídio Jácome • CRM 1675</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExamesPreview() {
+      const html = buildExamesCardHtml() + buildExamesCardHtml();
+      exPreviewWrap.innerHTML = html;
+      if (views.exames.classList.contains("active")) printArea.innerHTML = html;
+    }
+
+    // ATESTADO
+    function buildAtestadoCardHtml() {
+      const paciente = escapeHtml(atPatientInput.value.trim() || "____________________________");
+      const endereco = escapeHtml(atAddressInput.value.trim());
+      const dataStr = escapeHtml(atDataInput.value.trim() || new Date().toLocaleDateString("pt-BR"));
+      const texto = escapeHtml(atTextoInput.value.trim() || "Atesto para os devidos fins...");
+      const cid = escapeHtml(atCidInput.value.trim().toUpperCase());
+      return `
+        <div class="rx-sheet">
+          <div>
+            ${buildDocHeader("ATESTADO MÉDICO • Atendimento Particular / Telemedicina")}
+            <div class="rx-patient">
+              <div><strong>Paciente:</strong> ${paciente}</div>
+              ${endereco ? `<div><strong>Endereço:</strong> ${endereco}</div>` : `<div><strong>Endereço:</strong> ____________________________</div>`}
+            </div>
+            <div class="rx-body" style="padding-top:18px; text-align:justify; line-height:1.7;">${texto}${cid ? `\n\nCID: ${cid}` : ""}</div>
+          </div>
+          <div>
+            <div class="rx-sign">
+              <span>Data: ${dataStr}</span>
+              <span class="rx-sign-line">Dr. Lucídio Jácome • CRM 1675</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAtestadoPreview() {
+      const html = buildAtestadoCardHtml() + buildAtestadoCardHtml();
+      atPreviewWrap.innerHTML = html;
+      if (views.atestado.classList.contains("active")) printArea.innerHTML = html;
     }
 
     function getUniqueProtocols(list) {
@@ -1203,6 +1795,8 @@
       activePatient = patient;
       updateActivePatientUI();
       rxPatientInput.value = patient.nome || "";
+      exPatientInput.value = patient.nome || "";
+      atPatientInput.value = patient.nome || "";
       const resumoPac = [
         `PACIENTE: ${patient.nome}`,
         patient.nascimento ? `Nascimento: ${patient.nascimento}` : "",
@@ -1952,6 +2546,8 @@
     navButtons.agenda.addEventListener("click", () => switchMainView("agenda"));
     navButtons.prontuario.addEventListener("click", () => switchMainView("prontuario"));
     navButtons.rx.addEventListener("click", () => switchMainView("rx"));
+    navButtons.exames.addEventListener("click", () => switchMainView("exames"));
+    navButtons.atestado.addEventListener("click", () => switchMainView("atestado"));
 
     sendToRxBtn.addEventListener("click", () => {
       if (activePatient && activePatient.nome) rxPatientInput.value = activePatient.nome;
@@ -1965,12 +2561,46 @@
       el.addEventListener("input", renderRxPreview);
       el.addEventListener("change", renderRxPreview);
     });
-
     rxPrintBtn.addEventListener("click", () => { renderRxPreview(); window.print(); });
     rxClearBtn.addEventListener("click", () => {
       rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
       rxAddressInput.value = ""; rxTextInput.value = ""; rxDateInput.value = nowFormatted();
       renderRxPreview();
+    });
+
+    // Eventos Exames
+    btnPacoteLjf.addEventListener("click", () => aplicarPacoteExames(PACOTES_CLINICOS[0]));
+    btnAbrirProtocolos.addEventListener("click", () => abrirModalExame(1));
+    modalExIn.addEventListener("input", filtrarModalExames);
+    closeModalExBtn.addEventListener("click", () => modalExames.classList.remove("open"));
+    [exPatientInput, exAddressInput, indClinicaInput].forEach((el) => el.addEventListener("input", renderExamesPreview));
+    exPrintBtn.addEventListener("click", () => { renderExamesPreview(); printArea.innerHTML = buildExamesCardHtml() + buildExamesCardHtml(); window.print(); });
+    exClearBtn.addEventListener("click", () => {
+      for (let i = 1; i <= 28; i++) { const el = document.getElementById("ex" + i); if (el) el.value = ""; }
+      indClinicaInput.value = ""; renderExamesPreview();
+    });
+
+    // Eventos Atestado
+    atMotivoSelect.addEventListener("change", () => {
+      const val = atMotivoSelect.value;
+      if (!val) return;
+      const nome = atPatientInput.value.trim() || "________________";
+      atTextoInput.value = `Atesto para os devidos fins que o(a) Sr(a) ${nome.toUpperCase()}, ${val}`;
+      renderAtestadoPreview();
+    });
+    atPrazoSelect.addEventListener("change", () => {
+      const d = atPrazoSelect.value;
+      if (!d) return;
+      atTextoInput.value = (atTextoInput.value.trim() ? atTextoInput.value.trim() + " " : "") + `pelo prazo de ${d}.`;
+      renderAtestadoPreview();
+    });
+    [atPatientInput, atAddressInput, atCidInput, atDataInput, atTextoInput].forEach((el) => el.addEventListener("input", renderAtestadoPreview));
+    atPrintBtn.addEventListener("click", () => { renderAtestadoPreview(); printArea.innerHTML = buildAtestadoCardHtml() + buildAtestadoCardHtml(); window.print(); });
+    atClearBtn.addEventListener("click", () => {
+      atPatientInput.value = activePatient ? activePatient.nome || "" : "";
+      atAddressInput.value = ""; atCidInput.value = ""; atDataInput.value = ""; atTextoInput.value = "";
+      atMotivoSelect.value = ""; atPrazoSelect.value = "";
+      renderAtestadoPreview();
     });
 
     tabProtocolsBtn.addEventListener("click", () => { activeTab = "protocols"; tabProtocolsBtn.classList.add("active"); tabMedsBtn.classList.remove("active"); renderCurrentTab(); });
@@ -1983,10 +2613,13 @@
     clearChatBtn.addEventListener("click", () => { lastAiReply = ""; lastUserPrompt = ""; chatLog.innerHTML = `<div class="msg ai">Conversa limpa. Pronto para novo caso clínico.</div>`; });
 
     rxDateInput.value = nowFormatted();
+    initExamesGrid();
     updateStats();
     updateActivePatientUI();
     renderCurrentTab();
     renderRxPreview();
+    renderExamesPreview();
+    renderAtestadoPreview();
 
     if (isTelegramMiniApp && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
       setStatus(`Mini App aberto no Telegram para ${tg.initDataUnsafe.user.first_name}. Carregando planilha...`);
