@@ -795,98 +795,7 @@
       body > *:not(#printArea) {
         display: none !important;
       }
-  
-    /* Analisador Laboratorial Conclusivo */
-    .lab-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .lab-card {
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--surface);
-    }
-    .lab-card h3 {
-      margin: 0 0 8px;
-      font-size: 0.86rem;
-      text-transform: uppercase;
-      color: var(--primary);
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
-    }
-    .lab-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-      font-size: 0.78rem;
-    }
-    .lab-item label {
-      flex: 1;
-      margin: 0;
-      color: var(--text);
-      font-weight: 600;
-    }
-    .lab-item input {
-      width: 78px;
-      padding: 4px 6px;
-      font-size: 0.8rem;
-      text-align: center;
-    }
-    .lab-status {
-      width: 76px;
-      text-align: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 4px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      min-height: 20px;
-    }
-    .lab-status.alto { background: #fdeaea; color: #b91c1c; border-color: #fca5a5; }
-    .lab-status.baixo { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
-    .lab-status.normal { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
-    .lab-conclusion-box {
-      white-space: pre-wrap;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 0.88rem;
-      margin-top: 10px;
-      min-height: 120px;
-    }
-    .sexo-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .sexo-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .sexo-row input[type="radio"] {
-      width: auto;
-      margin: 0;
-    }
-
-    #printArea {
+      #printArea {
         display: grid !important;
         grid-template-columns: 1fr 1fr;
         gap: 8mm;
@@ -1831,6 +1740,19 @@
           </div>
         </div>
       `;
+    }
+
+
+    function imprimirDocumentoHtml(htmlDuasVias, tituloDoc = "Impressão") {
+      printArea.innerHTML = htmlDuasVias;
+      if (isTelegramMiniApp && tg && typeof tg.openLink === "function") {
+        const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(tituloDoc)}</title><style>@page{size:A4 landscape;margin:6mm;}*{box-sizing:border-box;}body{margin:0;padding:8px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:#000;}#printArea{display:grid;grid-template-columns:1fr 1fr;gap:8mm;width:100%;}.rx-sheet{border:2px solid #0f766e;border-radius:6px;padding:12px;background:#fff;color:#000;display:flex;flex-direction:column;justify-content:space-between;min-height:185mm;font-size:12px;page-break-inside:avoid;}.rx-sheet.especial{border-color:#991b1b;}.rx-header{border-bottom:1.5px solid #0f766e;padding-bottom:6px;margin-bottom:8px;text-align:center;color:#0f3d5e;}.rx-sheet.especial .rx-header{border-bottom-color:#991b1b;color:#991b1b;}.rx-logo-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;}.rx-logo-svg{width:38px;height:38px;flex:0 0 auto;}.rx-header h3{margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.4px;}.rx-header p{margin:2px 0 0;font-size:10px;color:#1e293b;}.rx-via-tag{font-size:10px;font-weight:700;color:#991b1b;text-align:right;margin-bottom:4px;}.rx-patient{border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px;font-size:11px;}.rx-body{flex:1;white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.5;margin-bottom:10px;}.rx-exames-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:10.5px;line-height:1.45;}.rx-date{text-align:right;font-size:10.5px;margin-bottom:10px;}.rx-sign{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #0f766e;padding-top:8px;font-size:10.5px;}.rx-sheet.especial .rx-sign{border-top-color:#991b1b;}.rx-sign-line{width:55%;border-top:1px solid #000;text-align:center;padding-top:2px;}.rx-footer-boxes{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;margin-top:8px;}.rx-box{border:1px solid #991b1b;padding:5px 6px;font-size:9px;line-height:1.6;}.rx-box-title{font-weight:700;color:#991b1b;text-align:center;border-bottom:1px solid #991b1b;margin:-5px -6px 4px;padding:2px 4px;font-size:8.5px;}</style></head><body><div id="printArea">${htmlDuasVias}</div><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
+        const blobUrl = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+        tg.openLink(blobUrl, { try_instant_view: false });
+        setStatus("Abrindo impressão no navegador externo...");
+        return;
+      }
+      window.print();
     }
 
     function renderRxPreview() {
@@ -2795,7 +2717,7 @@
       el.addEventListener("input", renderRxPreview);
       el.addEventListener("change", renderRxPreview);
     });
-    rxPrintBtn.addEventListener("click", () => { renderRxPreview(); window.print(); });
+    rxPrintBtn.addEventListener("click", () => { renderRxPreview(); imprimirDocumentoHtml(printArea.innerHTML, "Receituário"); });
     rxClearBtn.addEventListener("click", () => {
       rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
       rxAddressInput.value = ""; rxTextInput.value = ""; rxDateInput.value = nowFormatted();
@@ -2808,7 +2730,7 @@
     modalExIn.addEventListener("input", filtrarModalExames);
     closeModalExBtn.addEventListener("click", () => modalExames.classList.remove("open"));
     [exPatientInput, exAddressInput, indClinicaInput].forEach((el) => el.addEventListener("input", renderExamesPreview));
-    exPrintBtn.addEventListener("click", () => { renderExamesPreview(); printArea.innerHTML = buildExamesCardHtml() + buildExamesCardHtml(); window.print(); });
+    exPrintBtn.addEventListener("click", () => { renderExamesPreview(); imprimirDocumentoHtml(buildExamesCardHtml() + buildExamesCardHtml(), "Solicitação de Exames"); });
     exClearBtn.addEventListener("click", () => {
       for (let i = 1; i <= 28; i++) { const el = document.getElementById("ex" + i); if (el) el.value = ""; }
       indClinicaInput.value = ""; renderExamesPreview();
@@ -2829,7 +2751,7 @@
       renderAtestadoPreview();
     });
     [atPatientInput, atAddressInput, atCidInput, atDataInput, atTextoInput].forEach((el) => el.addEventListener("input", renderAtestadoPreview));
-    atPrintBtn.addEventListener("click", () => { renderAtestadoPreview(); printArea.innerHTML = buildAtestadoCardHtml() + buildAtestadoCardHtml(); window.print(); });
+    atPrintBtn.addEventListener("click", () => { renderAtestadoPreview(); imprimirDocumentoHtml(buildAtestadoCardHtml() + buildAtestadoCardHtml(), "Atestado Médico"); });
     atClearBtn.addEventListener("click", () => {
       atPatientInput.value = activePatient ? activePatient.nome || "" : "";
       atAddressInput.value = ""; atCidInput.value = ""; atDataInput.value = ""; atTextoInput.value = "";
