@@ -1745,11 +1745,20 @@
 
     function imprimirDocumentoHtml(htmlDuasVias, tituloDoc = "Impressão") {
       printArea.innerHTML = htmlDuasVias;
-      if (isTelegramMiniApp && tg && typeof tg.openLink === "function") {
+      if (isTelegramMiniApp) {
         const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(tituloDoc)}</title><style>@page{size:A4 landscape;margin:6mm;}*{box-sizing:border-box;}body{margin:0;padding:8px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:#000;}#printArea{display:grid;grid-template-columns:1fr 1fr;gap:8mm;width:100%;}.rx-sheet{border:2px solid #0f766e;border-radius:6px;padding:12px;background:#fff;color:#000;display:flex;flex-direction:column;justify-content:space-between;min-height:185mm;font-size:12px;page-break-inside:avoid;}.rx-sheet.especial{border-color:#991b1b;}.rx-header{border-bottom:1.5px solid #0f766e;padding-bottom:6px;margin-bottom:8px;text-align:center;color:#0f3d5e;}.rx-sheet.especial .rx-header{border-bottom-color:#991b1b;color:#991b1b;}.rx-logo-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;}.rx-logo-svg{width:38px;height:38px;flex:0 0 auto;}.rx-header h3{margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.4px;}.rx-header p{margin:2px 0 0;font-size:10px;color:#1e293b;}.rx-via-tag{font-size:10px;font-weight:700;color:#991b1b;text-align:right;margin-bottom:4px;}.rx-patient{border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px;font-size:11px;}.rx-body{flex:1;white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.5;margin-bottom:10px;}.rx-exames-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:10.5px;line-height:1.45;}.rx-date{text-align:right;font-size:10.5px;margin-bottom:10px;}.rx-sign{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #0f766e;padding-top:8px;font-size:10.5px;}.rx-sheet.especial .rx-sign{border-top-color:#991b1b;}.rx-sign-line{width:55%;border-top:1px solid #000;text-align:center;padding-top:2px;}.rx-footer-boxes{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;margin-top:8px;}.rx-box{border:1px solid #991b1b;padding:5px 6px;font-size:9px;line-height:1.6;}.rx-box-title{font-weight:700;color:#991b1b;text-align:center;border-bottom:1px solid #991b1b;margin:-5px -6px 4px;padding:2px 4px;font-size:8.5px;}</style></head><body><div id="printArea">${htmlDuasVias}</div><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
-        const blobUrl = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
-        tg.openLink(blobUrl, { try_instant_view: false });
-        setStatus("Abrindo impressão no navegador externo...");
+        const safeName = String(tituloDoc || "documento")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+        const blobUrl = URL.createObjectURL(new Blob([doc], { type: "text/html;charset=utf-8" }));
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `${safeName || "documento"}_2_Vias.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        setStatus(`Arquivo ${safeName || "documento"}_2_Vias.html baixado. Abra em Download no navegador para imprimir.`);
         return;
       }
       window.print();
