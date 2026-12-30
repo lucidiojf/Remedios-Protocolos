@@ -1046,13 +1046,18 @@
           <label for="rxAddressInput">Endereço</label>
           <input id="rxAddressInput" type="text" placeholder="Endereço do paciente" />
         </div>
+        <div>
+          <label for="rxCpfInput">CPF do paciente (opcional — p/ Memed/CFM)</label>
+          <input id="rxCpfInput" type="text" placeholder="000.000.000-00" />
+        </div>
         <div class="form-full">
           <label for="rxTextInput">Prescrição (edite livremente antes de imprimir)</label>
           <textarea id="rxTextInput" rows="6" placeholder="Ex.:&#10;FLUOXETINA 20MG&#10;Uso: 01 comprimido VO 1x ao dia&#10;&#10;GARDENAL 100MG&#10;Uso: 01 comprimido VO à noite"></textarea>
         </div>
         <div class="form-full controls-row">
           <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
-          <button id="rxCopyMemedBtn" type="button" class="secondary">Copiar p/ Memed/CFM</button>
+          <button id="rxCopyPacienteBtn" type="button" class="secondary">Copiar Paciente</button>
+          <button id="rxCopyPrescBtn" type="button" class="secondary">Copiar Medicamentos/Prescrição</button>
           <button type="button" class="secondary" onclick="openExternalLink(MEMED_URL)">Memed</button>
           <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
           <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
@@ -1572,6 +1577,7 @@
     const rxDateInput = document.getElementById("rxDateInput");
     const rxPatientInput = document.getElementById("rxPatientInput");
     const rxAddressInput = document.getElementById("rxAddressInput");
+    const rxCpfInput = document.getElementById("rxCpfInput");
     const rxTextInput = document.getElementById("rxTextInput");
     const rxPrintBtn = document.getElementById("rxPrintBtn");
     const rxClearBtn = document.getElementById("rxClearBtn");
@@ -1963,6 +1969,7 @@
       activePatient = patient;
       updateActivePatientUI();
       rxPatientInput.value = patient.nome || "";
+      if (rxCpfInput) rxCpfInput.value = patient.cpf || "";
       exPatientInput.value = patient.nome || "";
       atPatientInput.value = patient.nome || "";
       const resumoPac = [
@@ -2719,6 +2726,7 @@
 
     sendToRxBtn.addEventListener("click", () => {
       if (activePatient && activePatient.nome) rxPatientInput.value = activePatient.nome;
+      if (activePatient && activePatient.cpf && rxCpfInput) rxCpfInput.value = activePatient.cpf;
       if (!rxDateInput.value.trim()) rxDateInput.value = nowFormatted();
       if (lastAiReply) rxTextInput.value = lastAiReply;
       else if (promptInput.value.trim()) rxTextInput.value = promptInput.value.trim();
@@ -2729,50 +2737,63 @@
       el.addEventListener("input", renderRxPreview);
       el.addEventListener("change", renderRxPreview);
     });
-    const rxCopyMemedBtn = document.getElementById("rxCopyMemedBtn");
-    function formatRxForMemedCfm() {
-      const paciente = (rxPatientInput.value || "").trim();
-      const endereco = (rxAddressInput.value || "").trim();
-      const dataStr = (rxDateInput.value || nowFormatted()).trim();
-      const modelo = rxModelSelect.value === "especial" ? "CONTROLE ESPECIAL" : "SIMPLES";
-      const corpo = (rxTextInput.value || "").trim();
-      const linhas = [
-        `RECEITUÁRIO (${modelo}) - Dr. Lucídio Jácome (CRM 1675-RN)`,
-        paciente ? `Paciente: ${paciente}` : "",
-        endereco ? `Endereço: ${endereco}` : "",
-        `Data: ${dataStr}`,
-        "",
-        corpo
-      ].filter((l) => l !== "");
-      return linhas.join("\n");
+    const rxCopyPacienteBtn = document.getElementById("rxCopyPacienteBtn");
+    const rxCopyPrescBtn = document.getElementById("rxCopyPrescBtn");
+
+    async function copyTextSafe(texto, okMsg) {
+      if (!String(texto || "").trim()) {
+        setStatus("Nada para copiar.", true);
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = texto;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        setStatus(okMsg);
+      } catch (err) {
+        setStatus(`Não foi possível copiar automaticamente: ${err.message}`, true);
+      }
     }
-    if (rxCopyMemedBtn) {
-      rxCopyMemedBtn.addEventListener("click", async () => {
-        const texto = formatRxForMemedCfm();
-        if (!texto.trim()) {
-          setStatus("Prescrição vazia para copiar.", true);
-          return;
-        }
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(texto);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = texto;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-          }
-          setStatus("Receita limpa copiada para colar no Memed ou CFM.");
-        } catch (err) {
-          setStatus(`Não foi possível copiar automaticamente: ${err.message}`, true);
-        }
+
+    function formatPacienteForMemed() {
+      const nome = (rxPatientInput.value || "").trim();
+      const cpf = rxCpfInput ? (rxCpfInput.value || "").trim() : "";
+      const endereco = (rxAddressInput.value || "").trim();
+      return [
+        nome ? `Paciente: ${nome}` : "",
+        cpf ? `CPF: ${cpf}` : "",
+        endereco ? `Endereço: ${endereco}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function formatPrescricaoForMemed() {
+      const modelo = rxModelSelect.value === "especial" ? "C1 / Controle Especial" : "Receita Simples";
+      const corpo = (rxTextInput.value || "").trim();
+      if (!corpo) return "";
+      return `[${modelo}]\n${corpo}`;
+    }
+
+    if (rxCopyPacienteBtn) {
+      rxCopyPacienteBtn.addEventListener("click", () => {
+        copyTextSafe(formatPacienteForMemed(), "Dados do paciente copiados para colar no Memed.");
       });
     }
-    rxPrintBtn.addEventListener("click", () => { renderRxPreview(); imprimirDocumentoHtml(printArea.innerHTML, "Receituário"); });
+    if (rxCopyPrescBtn) {
+      rxCopyPrescBtn.addEventListener("click", () => {
+        copyTextSafe(formatPrescricaoForMemed(), "Medicamentos e prescrição copiados para colar no Memed.");
+      });
+    }
+        rxPrintBtn.addEventListener("click", () => { renderRxPreview(); imprimirDocumentoHtml(printArea.innerHTML, "Receituário"); });
     rxClearBtn.addEventListener("click", () => {
       rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
+      if (rxCpfInput) rxCpfInput.value = activePatient ? activePatient.cpf || "" : "";
       rxAddressInput.value = ""; rxTextInput.value = ""; rxDateInput.value = nowFormatted();
       renderRxPreview();
     });
