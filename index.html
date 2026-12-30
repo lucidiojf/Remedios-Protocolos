@@ -1251,7 +1251,7 @@
     const VIDAAS_URL = "https://assinar-com.vidaas.com.br/";
     const CFM_PRESC_URL = "https://prescricaoeletronica.cfm.org.br/";
     const MEMED_URL = "https://memed.com.br/";
-    const MEVO_URL = "https://receitadigital.mevo.com.br/";
+    const MEVO_URL = "https://receita.mevo.com.br/inicio";
 
     const DOCTOR_LOGO_SVG = `
       <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
@@ -2745,9 +2745,9 @@
           const nome = csvCell(p.nome || "");
           const cel = csvCell(p.telefone || "");
           const cpf = csvCell(p.cpf || "");
-          const sexo = csvCell(p.sexo || "");
+          const sexo = csvCell(p.sexo || "n/a");
           const nasc = csvCell(formatDateBr(p.nascimento || ""));
-          const email = csvCell(p.email || "");
+          const email = csvCell(p.email || "n/a");
           return [nome, cel, cpf, sexo, nasc, email].join(",");
         });
         const csvContent = "\uFEFF" + [header].concat(rows).join("\r\n");
@@ -2825,10 +2825,7 @@
     }
 
     function formatPrescricaoForMemed() {
-      const modelo = rxModelSelect.value === "especial" ? "C1 / Controle Especial" : "Receita Simples";
-      const corpo = (rxTextInput.value || "").trim();
-      if (!corpo) return "";
-      return `[${modelo}]\n${corpo}`;
+      return (rxTextInput.value || "").trim();
     }
 
     if (rxCopyPacienteBtn) {
