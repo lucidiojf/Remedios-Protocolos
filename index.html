@@ -936,6 +936,10 @@
       <div class="card">
         <h2>Pacientes Cadastrados</h2>
         <input id="patientSearchInput" type="search" placeholder="Buscar paciente por nome, CPF ou alergia..." />
+        <div class="controls-row" style="margin-top:8px;">
+          <button id="exportMevoCsvBtn" type="button" class="secondary">Exportar CSV (Mevo)</button>
+          <button type="button" class="secondary" onclick="openExternalLink(MEVO_URL)">Abrir Mevo</button>
+        </div>
         <div id="patientsMeta" class="list-meta">0 pacientes</div>
         <div id="patientsList" class="items-list"></div>
       </div>
@@ -1059,6 +1063,7 @@
           <button id="rxCopyPacienteBtn" type="button" class="secondary">Copiar Paciente</button>
           <button id="rxCopyPrescBtn" type="button" class="secondary">Copiar Medicamentos/Prescrição</button>
           <button type="button" class="secondary" onclick="openExternalLink(MEMED_URL)">Memed</button>
+          <button type="button" class="secondary" onclick="openExternalLink(MEVO_URL)">Mevo</button>
           <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
           <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button id="rxClearBtn" type="button" class="secondary">Limpar Campos</button>
@@ -1246,6 +1251,7 @@
     const VIDAAS_URL = "https://assinar-com.vidaas.com.br/";
     const CFM_PRESC_URL = "https://prescricaoeletronica.cfm.org.br/";
     const MEMED_URL = "https://memed.com.br/";
+    const MEVO_URL = "https://receitadigital.mevo.com.br/";
 
     const DOCTOR_LOGO_SVG = `
       <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
@@ -2712,6 +2718,51 @@
     clearAgendaDateBtn.addEventListener("click", () => { agendaFilterDateInput.value = ""; renderAgenda(); });
     agendaFilterDateInput.addEventListener("change", renderAgenda);
     patientSearchInput.addEventListener("input", renderPatients);
+
+    const exportMevoCsvBtn = document.getElementById("exportMevoCsvBtn");
+    function formatDateBr(dateStr) {
+      const s = String(dateStr || "").trim();
+      if (!s) return "";
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+      return s;
+    }
+    function csvCell(val) {
+      const s = String(val || "").replace(/\r?\n/g, " ").trim();
+      if (s.includes(",") || s.includes('"') || s.includes(";")) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+    if (exportMevoCsvBtn) {
+      exportMevoCsvBtn.addEventListener("click", () => {
+        if (!patientsData || !patientsData.length) {
+          setStatus("Nenhum paciente carregado para exportar.", true);
+          return;
+        }
+        const header = "Nome Completo,Celular,CPF,Sexo,Data de Nascimento,Email";
+        const rows = patientsData.map((p) => {
+          const nome = csvCell(p.nome || "");
+          const cel = csvCell(p.telefone || "");
+          const cpf = csvCell(p.cpf || "");
+          const sexo = csvCell(p.sexo || "");
+          const nasc = csvCell(formatDateBr(p.nascimento || ""));
+          const email = csvCell(p.email || "");
+          return [nome, cel, cpf, sexo, nasc, email].join(",");
+        });
+        const csvContent = "\uFEFF" + [header].concat(rows).join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pacientes_mevo.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`CSV exportado (${patientsData.length} paciente(s)) no formato Mevo.`);
+      });
+    }
     prontuarioFilterPatientSelect.addEventListener("change", renderProntuario);
     prontuarioSearchInput.addEventListener("input", renderProntuario);
     clearActivePatientBtn.addEventListener("click", () => { activePatient = null; updateActivePatientUI(); });
