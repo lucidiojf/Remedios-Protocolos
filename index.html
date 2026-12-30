@@ -1052,6 +1052,8 @@
         </div>
         <div class="form-full controls-row">
           <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
+          <button id="rxCopyMemedBtn" type="button" class="secondary">Copiar p/ Memed/CFM</button>
+          <button type="button" class="secondary" onclick="openExternalLink(MEMED_URL)">Memed</button>
           <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
           <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button id="rxClearBtn" type="button" class="secondary">Limpar Campos</button>
@@ -1238,6 +1240,7 @@
     const DOCTOR_WHATSAPP = "(84) 93300-3938";
     const VIDAAS_URL = "https://assinar-com.vidaas.com.br/";
     const CFM_PRESC_URL = "https://prescricaoeletronica.cfm.org.br/";
+    const MEMED_URL = "https://memed.com.br/";
 
     const DOCTOR_LOGO_SVG = `
       <svg class="rx-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
@@ -2726,6 +2729,47 @@
       el.addEventListener("input", renderRxPreview);
       el.addEventListener("change", renderRxPreview);
     });
+    const rxCopyMemedBtn = document.getElementById("rxCopyMemedBtn");
+    function formatRxForMemedCfm() {
+      const paciente = (rxPatientInput.value || "").trim();
+      const endereco = (rxAddressInput.value || "").trim();
+      const dataStr = (rxDateInput.value || nowFormatted()).trim();
+      const modelo = rxModelSelect.value === "especial" ? "CONTROLE ESPECIAL" : "SIMPLES";
+      const corpo = (rxTextInput.value || "").trim();
+      const linhas = [
+        `RECEITUÁRIO (${modelo}) - Dr. Lucídio Jácome (CRM 1675-RN)`,
+        paciente ? `Paciente: ${paciente}` : "",
+        endereco ? `Endereço: ${endereco}` : "",
+        `Data: ${dataStr}`,
+        "",
+        corpo
+      ].filter((l) => l !== "");
+      return linhas.join("\n");
+    }
+    if (rxCopyMemedBtn) {
+      rxCopyMemedBtn.addEventListener("click", async () => {
+        const texto = formatRxForMemedCfm();
+        if (!texto.trim()) {
+          setStatus("Prescrição vazia para copiar.", true);
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(texto);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = texto;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          setStatus("Receita limpa copiada para colar no Memed ou CFM.");
+        } catch (err) {
+          setStatus(`Não foi possível copiar automaticamente: ${err.message}`, true);
+        }
+      });
+    }
     rxPrintBtn.addEventListener("click", () => { renderRxPreview(); imprimirDocumentoHtml(printArea.innerHTML, "Receituário"); });
     rxClearBtn.addEventListener("click", () => {
       rxPatientInput.value = activePatient ? activePatient.nome || "" : "";
