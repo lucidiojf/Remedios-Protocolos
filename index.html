@@ -1061,8 +1061,8 @@
         <div class="form-full controls-row">
           <button id="rxPrintBtn" type="button">Imprimir (2 Vias)</button>
           <button id="rxCopyPacienteBtn" type="button" class="secondary">Copiar Paciente</button>
-          <button id="rxCopyPrescBtn" type="button" class="secondary">Copiar Medicamentos/Prescrição</button>
-          <button type="button" class="secondary" onclick="openExternalLink(MEMED_URL)">Memed</button>
+          <button id="rxCopyPrescBtn" type="button" class="secondary">Copiar Receita (Texto Livre Memed)</button>
+          <button type="button" onclick="openExternalLink(MEMED_URL)">Abrir Memed</button>
           <button type="button" class="secondary" onclick="openExternalLink(MEVO_URL)">Mevo</button>
           <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
           <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
@@ -1091,6 +1091,9 @@
           <button type="button" id="btnPacoteLjf" class="btn-pacote">⚡ PACOTE LJF (27 EXAMES)</button>
           <button type="button" id="btnAbrirProtocolos" class="btn-pacote" style="background:#0f766e;">🔍 SELECIONAR PACOTE / PROTOCOLO</button>
           <button type="button" id="exPrintBtn">Imprimir Exames (2 Vias)</button>
+          <button type="button" id="exCopyPacienteBtn" class="secondary">Copiar Paciente</button>
+          <button type="button" id="exCopyMemedBtn" class="secondary">Copiar Exames (Texto Livre Memed)</button>
+          <button type="button" onclick="openExternalLink(MEMED_URL)">Abrir Memed</button>
           <button type="button" class="secondary" onclick="openExternalLink(VIDAAS_URL)">Assinar (VIDaaS)</button>
           <button type="button" class="secondary" onclick="openExternalLink(CFM_PRESC_URL)">CFM Prescrição</button>
           <button type="button" id="exClearBtn" class="secondary">Limpar Exames</button>
@@ -2734,14 +2737,39 @@
       }
       return s;
     }
+    function isValidCpfDigits(cpfRaw) {
+      const digits = String(cpfRaw || "").replace(/\D/g, "");
+      if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(digits[i], 10) * (10 - i);
+      let d1 = (sum * 10) % 11;
+      if (d1 === 10) d1 = 0;
+      if (d1 !== parseInt(digits[9], 10)) return false;
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += parseInt(digits[i], 10) * (11 - i);
+      let d2 = (sum * 10) % 11;
+      if (d2 === 10) d2 = 0;
+      return d2 === parseInt(digits[10], 10);
+    }
+
     if (exportMevoCsvBtn) {
       exportMevoCsvBtn.addEventListener("click", () => {
         if (!patientsData || !patientsData.length) {
           setStatus("Nenhum paciente carregado para exportar.", true);
           return;
         }
+        const validos = [];
+        const semCpfOuInvalido = [];
+        patientsData.forEach((p) => {
+          if (isValidCpfDigits(p.cpf)) validos.push(p);
+          else semCpfOuInvalido.push(p);
+        });
+        if (!validos.length) {
+          setStatus("Nenhum paciente com CPF válido para o importador em lote do Mevo.", true);
+          return;
+        }
         const header = "Nome Completo,Celular,CPF,Sexo,Data de Nascimento,Email";
-        const rows = patientsData.map((p) => {
+        const rows = validos.map((p) => {
           const nome = csvCell(p.nome || "");
           const cel = csvCell(p.telefone || "");
           const cpf = csvCell(p.cpf || "");
@@ -2755,12 +2783,15 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "pacientes_mevo.csv";
+        a.download = "pacientes_mevo_cpf_valido.csv";
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setStatus(`CSV exportado (${patientsData.length} paciente(s)) no formato Mevo.`);
+        const avisoExtra = semCpfOuInvalido.length
+          ? ` (${semCpfOuInvalido.length} sem/com CPF inválido separados para cadastro manual)`
+          : "";
+        setStatus(`CSV exportado: ${validos.length} paciente(s) com CPF válido${avisoExtra}.`);
       });
     }
     prontuarioFilterPatientSelect.addEventListener("change", renderProntuario);
@@ -2857,6 +2888,47 @@
       for (let i = 1; i <= 28; i++) { const el = document.getElementById("ex" + i); if (el) el.value = ""; }
       indClinicaInput.value = ""; renderExamesPreview();
     });
+
+    const exCopyPacienteBtn = document.getElementById("exCopyPacienteBtn");
+    const exCopyMemedBtn = document.getElementById("exCopyMemedBtn");
+
+    function formatExamesForMemed() {
+      const exames = [];
+      for (let i = 1; i <= 28; i++) {
+        const el = document.getElementById("ex" + i);
+        if (el && el.value.trim()) {
+          exames.push(`${i}. ${el.value.trim().toUpperCase()}`);
+        }
+      }
+      if (!exames.length) return "";
+      const ind = (indClinicaInput.value || "").trim();
+      const linhas = ["SOLICITAÇÃO DE EXAMES:"].concat(exames);
+      if (ind) {
+        linhas.push("");
+        linhas.push(`INDICAÇÃO CLÍNICA: ${ind.toUpperCase()}`);
+      }
+      return linhas.join("\n");
+    }
+
+    if (exCopyPacienteBtn) {
+      exCopyPacienteBtn.addEventListener("click", () => {
+        const nome = (exPatientInput.value || (activePatient ? activePatient.nome : "") || "").trim();
+        const cpf = (activePatient && activePatient.cpf ? activePatient.cpf : (rxCpfInput ? rxCpfInput.value : "")).trim();
+        const end = (exAddressInput.value || "").trim();
+        const txt = [
+          nome ? `Paciente: ${nome}` : "",
+          cpf ? `CPF: ${cpf}` : "",
+          end ? `Endereço: ${end}` : ""
+        ].filter(Boolean).join("\n");
+        copyTextSafe(txt, "Dados do paciente copiados para colar no Memed.");
+      });
+    }
+
+    if (exCopyMemedBtn) {
+      exCopyMemedBtn.addEventListener("click", () => {
+        copyTextSafe(formatExamesForMemed(), "Lista de exames copiada para o texto livre da Memed.");
+      });
+    }
 
     // Eventos Atestado
     atMotivoSelect.addEventListener("change", () => {
